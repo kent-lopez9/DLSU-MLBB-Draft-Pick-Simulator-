@@ -2,7 +2,7 @@
 
 A Mobile Legends: Bang Bang tournament draft simulator for coaches, analysts and players. It follows the MPL ban and pick order and runs fully offline once loaded.
 
-**Live site:** https://kent-lopez9.github.io/DLSU-MLBB-Draft-Pick-Simulator-/
+**Live site:** https://draftsim-five.vercel.app
 
 ## What it does
 

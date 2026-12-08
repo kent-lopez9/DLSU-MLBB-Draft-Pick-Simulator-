@@ -1,0 +1,17 @@
+{
+  "name": "mlbb-draft-simulator-build",
+  "private": true,
+  "description": "Builds the offline, installable version of index.html into dist/",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/saira": "^5.0.0",
+    "@fontsource/saira-condensed": "^5.0.0",
+    "esbuild": "^0.24.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "tailwindcss": "^3.4.0"
+  }
+}

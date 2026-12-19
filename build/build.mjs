@@ -4,7 +4,7 @@
 //   - inlines React 18 (production), so nothing loads from a CDN
 //   - compiles the JSX ahead of time with esbuild, so Babel isn't needed in the browser
 //   - generates the Tailwind CSS the page actually uses (same theme as the page)
-//   - embeds the Saira and Saira Condensed fonts
+//   - embeds the Sofia Sans and Sofia Sans Extra Condensed fonts
 //   - adds a web app manifest, icons and a service worker for offline use
 // ../index.html stays the single-file source (CDN version) used for the Claude artifact.
 import fs from 'node:fs';
@@ -42,8 +42,8 @@ const fontFace = (family, pkg, file, weight) => {
   return `@font-face{font-family:'${family}';font-style:normal;font-weight:${weight};font-display:swap;src:url(data:font/woff2;base64,${data}) format('woff2')}`;
 };
 const fonts = [
-  ...[400, 500, 600].map(w => fontFace('Saira', '@fontsource/saira', `saira-latin-${w}-normal.woff2`, w)),
-  ...[500, 600, 700, 800].map(w => fontFace('Saira Condensed', '@fontsource/saira-condensed', `saira-condensed-latin-${w}-normal.woff2`, w)),
+  ...[400, 500, 600, 700].map(w => fontFace('Sofia Sans', '@fontsource/sofia-sans', `sofia-sans-latin-${w}-normal.woff2`, w)),
+  ...[600, 700, 800].map(w => fontFace('Sofia Sans Extra Condensed', '@fontsource/sofia-sans-extra-condensed', `sofia-sans-extra-condensed-latin-${w}-normal.woff2`, w)),
 ].join('\n');
 
 const css = (await esbuild.transform(`${fonts}\n${twCss}\n${customCss}`, { loader: 'css', minify: true })).code;
@@ -67,12 +67,12 @@ const page = `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title>
 <meta name="description" content="Practice Mobile Legends: Bang Bang tournament drafts: MPL ban and pick order, timer, Bo1 to Bo7 series with fearless draft, lanes, summary cards and share links. Works offline.">
-<meta name="theme-color" content="#0b1024">
+<meta name="theme-color" content="#05552e">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Draft Sim">
+<meta name="apple-mobile-web-app-title" content="Green Aces Draft">
 <style>${css}</style>
 </head>
 <body class="min-h-screen">

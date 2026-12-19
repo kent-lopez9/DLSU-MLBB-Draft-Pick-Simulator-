@@ -3,92 +3,115 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MLBB Draft Simulator</title>
+<title>DLSU Green Aces Draft Simulator</title>
 <meta name="claude:search" content="A Mobile Legends: Bang Bang tournament draft simulator that follows the MPL ban and pick order. You set up a Bo1 to Bo7 series between two named teams, choose sides each game, draft heroes against a per-step countdown with an optional fearless rule, and record each winner. After a draft you arrange lanes, write coach notes, save a lane-matchup summary card as a PNG, copy a share link, and browse past drafts in a history list. It looks like a dark esports broadcast overlay, with blue on the left, red on the right and a draft-order rail and timer across the top. Also called a draft pick tool, a pick-ban simulator or a MOBA drafting board.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700;800&family=Saira:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@600;700;800&family=Sofia+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   tailwind.config = {
     theme: { extend: {
-      fontFamily: { display: ['"Saira Condensed"', 'system-ui', 'sans-serif'], body: ['Saira', 'system-ui', 'sans-serif'] },
+      fontFamily: { display: ['"Sofia Sans Extra Condensed"', '"Sofia Sans"', 'system-ui', 'sans-serif'], body: ['"Sofia Sans"', 'system-ui', 'sans-serif'] },
       colors: {
-        ground: '#0b1024', panel: '#131a36', panel2: '#1a2245', line: '#28305a',
-        ink: '#e9ecfb', mute: '#8b93bd',
-        blue: { DEFAULT: '#2f7dff', soft: '#2f7dff33' },
-        red:  { DEFAULT: '#ff3d55', soft: '#ff3d5533' },
+        // Themed: light Green Aces values on the page, dark values inside .theme-board (see the style block below)
+        ground: 'rgb(var(--ground) / <alpha-value>)', panel: 'rgb(var(--panel) / <alpha-value>)', panel2: 'rgb(var(--panel2) / <alpha-value>)',
+        line: 'rgb(var(--line) / <alpha-value>)', ink: 'rgb(var(--ink) / <alpha-value>)', mute: 'rgb(var(--mute) / <alpha-value>)',
+        blue: 'rgb(var(--blue) / <alpha-value>)', red: 'rgb(var(--red) / <alpha-value>)',
+        accent: 'rgb(var(--accent) / <alpha-value>)', 'on-accent': 'rgb(var(--on-accent) / <alpha-value>)', 'accent-text': 'rgb(var(--accent-text) / <alpha-value>)',
+        // Fixed brand colours
+        brand: { DEFAULT: '#05552e', dark: '#03401f', bright: '#08793f', pill: '#dcebe2', 'pill-line': '#b3d1bf' },
+        warn: { DEFAULT: '#fbeec8', line: '#8a6100' },
+        slate: '#465068', board: '#0e1a3a',
       },
     } },
   };
 </script>
 <style>
-/* VOICE  broadcast overlay at an MPL stage: loud team colour, quiet chrome
-   IDEA   the draft desk graphic — two team rails flanking a hero pool
-   PICTURE the draft itself: angled pick cards, ban chips, a 20-step order rail
-   COLOUR deep night navy ground, blue #2f7dff and red #ff3d55 only for teams
-   TYPE   Saira Condensed for scoreboard lettering, Saira for everything else */
-:root { color-scheme: dark; }
-html { background: #080b1b; }
-body { background-color: #0b1024; }
-body { font-family: Saira, system-ui, sans-serif; color: #e9ecfb; overflow-x: clip; }
-*, *::before, *::after { box-sizing: border-box; min-width: 0; }
-@media (min-width: 1024px) {
-  .pick-blue { clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%); }
-  .pick-red  { clip-path: polygon(0 0, 100% 0, 100% 100%, 14px 100%); }
+/* VOICE  DLSU Green Aces team tool: plain, confident, sporty
+   IDEA   a light green team-brand shell around a dark draft board
+   COLOUR ground #e8eeea, ink #13251b, brand green #05552e; blue #1d5fc4 and red #c42f47 only for sides
+   TYPE   Sofia Sans Extra Condensed for headings and scoreboard numbers, Sofia Sans for everything else
+   Colour tokens are RGB triplets so Tailwind's /opacity works. .theme-board swaps them for the dark board. */
+:root {
+  color-scheme: light;
+  --ground: 232 238 234; --panel: 251 253 252; --panel2: 241 245 242; --line: 199 211 204;
+  --ink: 19 37 27; --mute: 80 100 90; --blue: 29 95 196; --red: 196 47 71;
+  /* accent: selected chips and primary buttons. Brand green here, white on the board */
+  --accent: 5 85 46; --on-accent: 255 255 255; --accent-ledge: 3 64 31; --accent-text: 5 85 46; --quiet-line: 143 165 152;
+  --brand: #05552e; --brand-dark: #03401f;
 }
-@keyframes pulse-slot { 0%,100% { box-shadow: inset 0 0 0 2px var(--team), 0 0 0 0 var(--team-soft); } 50% { box-shadow: inset 0 0 0 2px var(--team), 0 0 22px 4px var(--team-soft); } }
-.slot-active { animation: pulse-slot 1.4s ease-in-out infinite; }
+.theme-board {
+  color-scheme: dark;
+  --ground: 14 26 58; --panel: 21 36 74; --panel2: 28 46 90; --line: 48 66 110;
+  --ink: 238 242 251; --mute: 160 172 204; --blue: 96 150 255; --red: 255 99 122;
+  --accent: 238 242 251; --on-accent: 14 26 58; --accent-ledge: 150 162 196; --accent-text: 238 242 251; --quiet-line: 62 82 130;
+  background: rgb(var(--ground)); color: rgb(var(--ink));
+  border-radius: 6px; padding: 8px; display: flex; flex-direction: column; gap: 10px;
+  box-shadow: 0 3px 0 #08112a;
+}
+html { background: rgb(var(--ground)); }
+body { background: rgb(var(--ground)); font-family: "Sofia Sans", system-ui, sans-serif; font-size: 16px; color: rgb(var(--ink)); overflow-x: clip; }
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+#root { position: relative; }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.theme-board :focus-visible { outline-color: #ffffff; }
+@media (min-width: 640px) { .theme-board { padding: 12px; gap: 12px; } }
+kbd { font-family: "Sofia Sans", system-ui, sans-serif; }
+.scrollbar::-webkit-scrollbar { width: 8px; } .scrollbar::-webkit-scrollbar-thumb { background: rgb(var(--line)); border-radius: 8px; }
+
+/* Green Aces primitives */
+.brand-band { background: var(--brand); color: #fff; }
+/* Buttons sit on a solid 3px "ledge" in a darker shade and press down into it */
+.btn-ledge { box-shadow: 0 3px 0 var(--ledge, rgb(var(--accent-ledge))); transition: transform .08s, box-shadow .08s, filter .12s; }
+.btn-ledge:not(:disabled):active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ledge, rgb(var(--accent-ledge))); }
+.btn-ledge:not(:disabled):hover { filter: brightness(1.06); }
+.btn-ledge:disabled { box-shadow: none; }
+.btn-quiet { background: rgb(var(--panel)); color: rgb(var(--accent-text)); border: 1px solid rgb(var(--quiet-line)); --ledge: rgb(var(--quiet-line)); }
+.pill-link { background: #dcebe2; color: var(--brand); box-shadow: inset 0 -2px 0 #b3d1bf; border-radius: 6px; }
+.card { background: rgb(var(--panel)); border: 1px solid rgb(var(--line)); border-radius: 6px; }
+.notice { background: #fbeec8; color: #13251b; box-shadow: inset 4px 0 0 #8a6100; }
+.theme-board .notice { background: rgba(251,238,200,.12); color: #f3e6bf; box-shadow: inset 4px 0 0 #d6a72c; }
+.brand-mark { display: inline-block; height: 28px; width: auto; flex-shrink: 0; }
+
+/* Panels: flat, no light catch */
+.bg-panel, .bg-panel2 { background-image: none; }
+
+/* Draft board pieces, after the Green Aces draft card: flat rows, round bans, solid side colours */
+@keyframes slot-blink { 0%,100% { outline-color: var(--ring, var(--team)); } 50% { outline-color: transparent; } }
+.slot-active { outline: 2px solid var(--ring, var(--team)); outline-offset: 2px; animation: slot-blink 1.2s ease-in-out infinite; }
 @keyframes timer-low { 0%,100% { transform: scale(1); } 50% { transform: scale(1.1); } }
 .timer-low { animation: timer-low 1s ease-in-out infinite; }
-.glow-blue { box-shadow: 0 0 0 1px #2f7dff, 0 0 32px -6px #2f7dffaa; }
-.glow-red  { box-shadow: 0 0 0 1px #ff3d55, 0 0 32px -6px #ff3d55aa; }
-.ban-x::before, .ban-x::after { content: ''; position: absolute; left: 50%; top: 50%; width: 120%; height: 2px; background: #ff5a6e; transform-origin: center; }
-.ban-x::before { transform: translate(-50%, -50%) rotate(45deg); }
-.ban-x::after  { transform: translate(-50%, -50%) rotate(-45deg); }
 .hero-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; }
-kbd { font-family: Saira, system-ui, sans-serif; }
-:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
-.scrollbar::-webkit-scrollbar { width: 8px; } .scrollbar::-webkit-scrollbar-thumb { background: #28305a; border-radius: 8px; }
-/* Stage lighting: blue spill from the left, red from the right, a faint diagonal weave */
-body { background:
-  radial-gradient(55% 45% at 0% 0%, rgba(47,125,255,.18), transparent 70%),
-  radial-gradient(55% 45% at 100% 0%, rgba(255,61,85,.15), transparent 70%),
-  radial-gradient(70% 50% at 50% 115%, rgba(47,125,255,.07), transparent 70%),
-  linear-gradient(180deg, #0e1532, #0b1024 45%, #080b1b); }
-body::before { content: ''; position: fixed; inset: 0; pointer-events: none;
-  background: repeating-linear-gradient(115deg, rgba(255,255,255,.022) 0 1px, transparent 1px 12px);
-  -webkit-mask-image: linear-gradient(180deg, #000, transparent 75%); mask-image: linear-gradient(180deg, #000, transparent 75%); }
-#root { position: relative; }
-/* Panels catch a little light from above */
-.bg-panel { background-image: linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,0) 60%); box-shadow: inset 0 1px 0 rgba(255,255,255,.05); }
-.bg-panel2 { background-image: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,0)); }
-/* Team banners: angled, lit in the side's colour; the active side's base line glows */
-.team-banner { position: relative; overflow: hidden; border-radius: 10px; isolation: isolate; transition: filter .2s; }
-.team-banner-blue { --side: #2f7dff; background: linear-gradient(100deg, rgba(47,125,255,.40), rgba(47,125,255,.12) 50%, rgba(19,26,54,.92)); clip-path: polygon(0 0, 100% 0, calc(100% - 26px) 100%, 0 100%); }
-.team-banner-red  { --side: #ff3d55; background: linear-gradient(260deg, rgba(255,61,85,.38), rgba(255,61,85,.12) 50%, rgba(19,26,54,.92)); clip-path: polygon(0 0, 100% 0, 100% 100%, 26px 100%); }
-.team-banner::before { content: ''; position: absolute; inset: 0; z-index: -1; background: repeating-linear-gradient(115deg, rgba(255,255,255,.045) 0 2px, transparent 2px 9px); }
-.team-banner::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--side); opacity: .35; transition: opacity .2s, box-shadow .2s; }
-.team-banner.is-active { filter: brightness(1.15) saturate(1.1); }
-.team-banner.is-active::after { opacity: 1; box-shadow: 0 0 18px 3px var(--side); }
-/* The countdown: a ring that drains in the active side's colour */
-.timer-ring { --p: 1; --c: #e9ecfb; position: relative; width: clamp(104px, 10vw, 132px); aspect-ratio: 1; border-radius: 50%;
+/* Team headers: a solid band in the side colour, dimmed when it's not that side's turn */
+.team-banner { position: relative; overflow: hidden; border-radius: 6px; isolation: isolate; background: rgb(var(--panel)); color: #fff; }
+.team-banner-blue { --side: #1d5fc4; } .team-banner-red { --side: #c42f47; }
+.team-banner::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--side); opacity: .45; transition: opacity .2s; }
+.team-banner::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: #fff; opacity: 0; transition: opacity .2s; }
+.team-banner.is-active::before { opacity: 1; }
+.team-banner.is-active::after { opacity: 1; }
+.timer-ring { --p: 1; --c: rgb(var(--ink)); position: relative; width: clamp(104px, 10vw, 132px); aspect-ratio: 1; border-radius: 50%;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  background: conic-gradient(var(--c) calc(var(--p) * 1turn), rgba(233,236,251,.09) 0);
-  box-shadow: 0 0 0 1px rgba(255,255,255,.06), 0 0 40px -10px var(--c); }
-.timer-ring::before { content: ''; position: absolute; inset: 7px; border-radius: 50%; background: radial-gradient(circle at 50% 30%, #1d2754, #0b1024 72%); box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); }
+  background: conic-gradient(var(--c) calc(var(--p) * 1turn), rgb(var(--ink) / .1) 0); }
+.timer-ring::before { content: ''; position: absolute; inset: 7px; border-radius: 50%; background: rgb(var(--ground)); box-shadow: inset 0 0 0 1px rgb(var(--line)); }
 .timer-ring > * { position: relative; }
-/* Pick cards: empty slots hatched, filled ones tinted from the team's edge */
-.pick-card { background: #131a36 repeating-linear-gradient(135deg, rgba(255,255,255,.025) 0 6px, transparent 6px 12px); }
-.pick-card-blue.is-filled { background: linear-gradient(90deg, rgba(47,125,255,.30), rgba(47,125,255,.06) 55%, #131a36); }
-.pick-card-red.is-filled  { background: linear-gradient(270deg, rgba(255,61,85,.28), rgba(255,61,85,.06) 55%, #131a36); }
-.lock-btn { clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%); background-image: linear-gradient(180deg, rgba(255,255,255,.22), rgba(255,255,255,0) 55%); }
-.lock-btn:not(:disabled):hover { filter: brightness(1.1); }
+/* Bans: round portraits with a red no-entry badge */
+.ban-chip { position: relative; flex-shrink: 0; border-radius: 9999px; box-shadow: 0 0 0 1px rgb(var(--line)); }
+.ban-chip .no-entry { position: absolute; right: -3px; bottom: -3px; }
+.no-entry { display: block; pointer-events: none; }
+/* Picks: flat rows with an edge in the side colour and the pick's number in the draft */
+.pick-row { position: relative; overflow: hidden; border-radius: 6px; background: rgb(var(--panel)); }
+.pick-row::before { content: ''; position: absolute; top: 0; bottom: 0; width: 4px; background: var(--team); opacity: .35; z-index: 1; }
+.pick-row-blue::before { left: 0; } .pick-row-red::before { right: 0; }
+.pick-row.is-filled::before, .pick-row.slot-active::before { opacity: 1; }
+.pick-row:not(.is-filled) { background: rgb(var(--panel)) repeating-linear-gradient(135deg, rgb(var(--ink) / .025) 0 6px, transparent 6px 12px); }
+.pick-row-blue.is-filled { background: linear-gradient(90deg, rgba(29,95,196,.28), rgb(var(--panel)) 70%); }
+.pick-row-red.is-filled  { background: linear-gradient(270deg, rgba(196,47,71,.28), rgb(var(--panel)) 70%); }
+.pick-no { position: absolute; top: 6px; z-index: 2; width: 22px; height: 22px; border-radius: 9999px; display: flex; align-items: center; justify-content: center;
+  background: rgb(0 0 0 / .65); color: #fff; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .hero-tile { transition: transform .12s ease, border-color .12s ease; }
 .hero-tile:not(:disabled):hover { transform: translateY(-2px); }
 .team-tag { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 700; letter-spacing: .04em; line-height: 1.35; color: #fff; vertical-align: middle; white-space: nowrap; }
-.team-tag-plain { background: rgba(233,236,251,.1); box-shadow: inset 0 0 0 1px rgba(233,236,251,.3); }
-.notice { background: rgba(233,236,251,.05); color: #c9cfee; box-shadow: inset 3px 0 0 #8b93bd; }
-.brand-mark { display: inline-block; width: 22px; height: 12px; border-radius: 2px; transform: skewX(-18deg); background: linear-gradient(90deg, #2f7dff 0 50%, #ff3d55 50% 100%); }
+.team-tag-plain { background: rgb(var(--ink) / .08); color: rgb(var(--ink)); box-shadow: inset 0 0 0 1px rgb(var(--ink) / .3); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
@@ -96,7 +119,7 @@ body::before { content: ''; position: fixed; inset: 0; pointer-events: none;
 <div id="root"><p class="p-6 text-mute font-body">Loading the draft desk…</p></div>
 
 <!-- =====================================================================
-     DATA — heroes (from heroes.json in the project files, 133 heroes)
+     DATA — heroes (from heroes.json in the project files, 134 heroes)
      Row format: id|Name|Role/Role|Lane/Lane   (image = /heroes/<id>.png)
      To swap in a fresh heroes.json, replace HEROES with its "heroes" array.
      ===================================================================== -->
@@ -233,7 +256,8 @@ zetian|Zetian|Mage|Mid
 obsidia|Obsidia|Marksman|Gold
 sora|Sora|Fighter/Assassin|Jungle/EXP
 marcel|Marcel|Support|Roam
-hirara|Hirara|Assassin|`;
+hirara|Hirara|Assassin|Jungle
+dori|Dori|Mage|Mid`;
 
 const HEROES = HERO_ROWS.split('\n').map(line => {
   const [id, name, roles, lanes] = line.split('|');
@@ -385,7 +409,8 @@ const HERO_IMAGES = {
   "obsidia": "data:image/webp;base64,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",
   "sora": "data:image/webp;base64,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",
   "marcel": "data:image/webp;base64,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",
-  "hirara": "data:image/webp;base64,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"
+  "hirara": "data:image/webp;base64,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",
+  "dori": "data:image/webp;base64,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"
 };
 for (const h of HEROES) if (HERO_IMAGES[h.id]) h.image = HERO_IMAGES[h.id];
 </script>
@@ -716,8 +741,8 @@ for (const h of HEROES) if (HERO_IMAGES[h.id]) h.image = HERO_IMAGES[h.id];
   };
   const SIDE_CHOICE = { loser: 'Loser chooses', winner: 'Winner chooses' };
   const DEFAULT_TEAMS = {
-    A: { name: 'Team Alpha', tag: 'ALP', color: '#22c3a6' },
-    B: { name: 'Team Bravo', tag: 'BRV', color: '#f5a524' },
+    A: { name: 'DLSU Green Aces', tag: 'DLSU', color: '#08793f' },
+    B: { name: 'Opponent', tag: 'OPP', color: '#465068' },
   };
   const other = t => (t === 'A' ? 'B' : 'A');
 
@@ -1004,8 +1029,8 @@ const E = window.DraftEngine;
 const S = window.SeriesEngine;
 const HERO_BY_ID = Object.fromEntries(HEROES.map(h => [h.id, h]));
 const TEAM = {
-  blue: { name: 'Blue side', note: 'First pick', color: '#2f7dff', soft: '#2f7dff55', text: 'text-blue', glow: 'glow-blue' },
-  red:  { name: 'Red side',  note: 'Last pick',  color: '#ff3d55', soft: '#ff3d5555', text: 'text-red',  glow: 'glow-red' },
+  blue: { name: 'Blue side', note: 'First pick', color: '#1d5fc4', soft: '#1d5fc455', dark: '#123f86', ring: 'rgb(var(--blue))', text: 'text-blue' },
+  red:  { name: 'Red side',  note: 'Last pick',  color: '#c42f47', soft: '#c42f4755', dark: '#86202f', ring: 'rgb(var(--red))', text: 'text-red' },
 };
 const LOW_TIME = 5;                                   // seconds left when the countdown starts pulsing
 const SETTINGS_KEY = 'mlbb-draft-settings-v1';
@@ -1023,8 +1048,8 @@ function saveSeries(s) {
 
 // Which team plays each side in the current game: { blue: {name, tag, color, score, id}, red: {...} }
 const DEFAULT_SIDES = {
-  blue: { id: null, name: 'Blue side', tag: 'BLUE', color: '#2f7dff', score: 0 },
-  red:  { id: null, name: 'Red side',  tag: 'RED',  color: '#ff3d55', score: 0 },
+  blue: { id: null, name: 'Blue side', tag: 'BLUE', color: '#1d5fc4', score: 0 },
+  red:  { id: null, name: 'Red side',  tag: 'RED',  color: '#c42f47', score: 0 },
 };
 const SidesContext = createContext(DEFAULT_SIDES);
 const useSides = () => useContext(SidesContext);
@@ -1033,7 +1058,7 @@ const useSides = () => useContext(SidesContext);
 function inkOn(hex) {
   const n = parseInt(String(hex).slice(1), 16);
   const [r, g, b] = [n >> 16 & 255, n >> 8 & 255, n & 255].map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.25 ? '#0b1024' : '#ffffff';
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.25 ? '#13251b' : '#ffffff';
 }
 // A team's tag: filled with its side's colour this game, or neutral where no side applies.
 function TeamTag({ team, side, className = '' }) {
@@ -1069,7 +1094,7 @@ function HeroArt({ hero, size = 'md', dim = false }) {
   if (src) return <img src={src} alt="" className={`w-full h-full object-cover ${dim ? 'grayscale opacity-40' : ''}`} />;
   return (
     <div className={`w-full h-full flex items-center justify-center font-display ${fs} ${dim ? 'grayscale opacity-40' : ''}`}
-         style={{ background: `radial-gradient(120% 90% at 30% 15%, ${c}ee, ${c}66 55%, #0b1024 100%)`, color: '#ffffffe6', fontWeight: 800, letterSpacing: '0.02em' }}>
+         style={{ background: `radial-gradient(120% 90% at 30% 15%, ${c}ee, ${c}66 55%, #0e1a3a 100%)`, color: '#ffffffe6', fontWeight: 800, letterSpacing: '0.02em' }}>
       {initials(hero.name)}
     </div>
   );
@@ -1091,7 +1116,7 @@ function OrderRail({ draft }) {
               width: 'clamp(8px, 1.6vw, 18px)', height: isBan ? 8 : 16,
               background: isBan ? 'transparent' : c, border: `2px solid ${c}`,
               opacity: done ? 0.3 : 1, transform: cur ? 'translateY(-3px)' : 'none',
-              boxShadow: cur ? `0 0 12px ${c}` : 'none' }} />
+              outline: cur ? '2px solid rgb(var(--ink))' : 'none', outlineOffset: 1 }} />
             <span className={`block w-1 h-1 rounded-full ${cur ? 'bg-ink' : 'bg-transparent'}`} />
           </li>
         );
@@ -1113,44 +1138,44 @@ function TopBar({ draft, series }) {
   const secs = E.getTimeLeftSeconds(draft);
   const frac = timerOn && !done ? Math.max(0, Math.min(1, draft.timeLeftMs / (draft.settings.stepSeconds * 1000))) : 0;
   const low = timerOn && !done && !draft.paused && secs <= LOW_TIME;
-  const color = active ? TEAM[active].color : '#e9ecfb';
+  const color = active ? TEAM[active].color : 'rgb(var(--ink))';
   const Side = ({ team }) => {
     const t = sides[team];
     const red = team === 'red';
     return (
-      <div className={`team-banner team-banner-${team} ${active === team ? 'is-active' : ''} py-3 flex gap-3 items-center ${red ? 'flex-row-reverse text-right pl-9 pr-3 sm:pr-5' : 'pr-9 pl-3 sm:pl-5'}`}>
+      <div className={`team-banner team-banner-${team} ${active === team ? 'is-active' : ''} py-3 flex gap-3 items-center ${red ? 'flex-row-reverse text-right px-3 sm:px-5' : 'px-3 sm:px-5'}`}>
         <div className="grow">
           <div className={`flex items-center gap-2 ${red ? 'justify-end' : ''}`}>
             <TeamTag team={t} side={team} />
-            <span className={`text-xs font-semibold ${TEAM[team].text}`}>{red ? 'RED' : 'BLUE'}</span>
+            <span className="text-xs font-bold text-white/80 tracking-wider">{red ? 'RED' : 'BLUE'}</span>
           </div>
           <div className="font-display text-xl sm:text-3xl font-bold leading-tight truncate mt-0.5">{t.name}</div>
-          <div className="text-mute text-xs sm:text-sm">{active === team ? (step.action === 'ban' ? 'Banning now' : 'Picking now') : TEAM[team].note}</div>
+          <div className="text-white/80 text-xs sm:text-sm font-semibold">{active === team ? (step.action === 'ban' ? 'Banning now' : 'Picking now') : TEAM[team].note}</div>
         </div>
         {series.bestOf > 1 && (
           <div className="flex flex-col items-center shrink-0" aria-label={`${t.name} has ${t.score} game wins`}>
             <div className="font-display text-4xl sm:text-5xl font-extrabold leading-none tabular-nums">{t.score}</div>
-            <div className="flex gap-1 mt-1">{Array.from({ length: need }, (_, i) => <span key={i} className="w-2 h-2 rounded-full" style={{ background: i < t.score ? TEAM[team].color : 'rgba(233,236,251,.18)' }} />)}</div>
+            <div className="flex gap-1 mt-1">{Array.from({ length: need }, (_, i) => <span key={i} className="w-2 h-2 rounded-full" style={{ background: i < t.score ? '#ffffff' : 'rgba(255,255,255,.28)' }} />)}</div>
           </div>
         )}
       </div>
     );
   };
   return (
-    <header className="grid grid-cols-[1fr_auto_1fr] gap-3 items-stretch">
+    <header className="grid grid-cols-2 lg:grid-cols-[1fr_auto_1fr] gap-2 sm:gap-3 items-stretch">
       <Side team="blue" />
-      <div className="flex flex-col items-center justify-center px-2 min-w-[150px] sm:min-w-[260px]">
+      <div className="col-span-2 lg:col-span-1 order-last lg:order-none flex flex-col items-center justify-center px-2 lg:min-w-[260px]">
         <div className="text-xs text-mute text-center">
           Game {game.number}{series.bestOf > 1 ? `, best of ${series.bestOf}` : ''}{series.fearless !== 'off' ? `, fearless ${series.fearless === 'global' ? 'global ban' : 'team lock'}` : ''}
         </div>
         <div className="flex items-center gap-2 font-display text-base sm:text-lg font-semibold tracking-wider text-ink/90 mb-2">
-          {draft.paused && !done && <span className="px-2 py-0.5 rounded bg-ink text-ground text-xs font-bold tracking-widest">PAUSED</span>}
+          {draft.paused && !done && <span className="px-2 py-0.5 rounded bg-accent text-on-accent text-xs font-bold tracking-widest">PAUSED</span>}
           {E.getPhase(draft).toUpperCase()}
         </div>
         <div role="timer" aria-label={done ? 'Draft complete' : timerOn ? `${secs} seconds left` : `Step ${n} of ${total}`}
-             className="timer-ring" style={{ '--p': done ? 1 : timerOn ? frac : draft.cursor / total, '--c': draft.paused && !done ? '#8b93bd' : color }}>
+             className="timer-ring" style={{ '--p': done ? 1 : timerOn ? frac : draft.cursor / total, '--c': draft.paused && !done ? 'rgb(var(--mute))' : color }}>
           <span className={`font-display font-extrabold leading-none tabular-nums text-5xl sm:text-6xl ${low ? 'timer-low' : ''}`}
-                style={{ color: draft.paused && !done ? '#8b93bd' : '#ffffff' }}>
+                style={{ color: draft.paused && !done ? 'rgb(var(--mute))' : 'rgb(var(--ink))' }}>
             {done ? '✓' : timerOn ? secs : n}
           </span>
           {!done && <span className="text-[11px] text-mute mt-0.5">{timerOn ? 'seconds' : `of ${total}`}</span>}
@@ -1165,22 +1190,33 @@ function TopBar({ draft, series }) {
   );
 }
 
+// Red "no entry" badge on a banned hero, as on the Green Aces draft card
+function NoEntry({ size = 16 }) {
+  return (
+    <svg className="no-entry" width={size} height={size} viewBox="0 0 16 16" aria-hidden="true">
+      <circle cx="8" cy="8" r="7" fill="#c42f47" stroke="#fff" strokeWidth="1.5" />
+      <path d="M4.2 11.8 11.8 4.2" stroke="#fff" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 function BanRow({ team, slots }) {
   return (
-    <div className={`flex gap-1.5 sm:gap-2 ${team === 'red' ? 'justify-end' : ''}`}>
+    <div className={`flex gap-1 sm:gap-2 ${team === 'red' ? 'justify-end' : ''}`}>
       {slots.map((sl, i) => {
         const hero = sl.heroId ? HERO_BY_ID[sl.heroId] : null;
         const active = sl.status === 'active';
         const title = hero ? `Banned: ${hero.name}${sl.auto ? ' (timed out)' : ''}`
                     : sl.status === 'skipped' ? `${sl.step.label} skipped (timed out)` : sl.step.label;
         return (
-          <div key={i} title={title}
-               className={`relative w-10 h-10 sm:w-12 sm:h-12 rounded-md overflow-hidden bg-panel2 border border-line ${active ? 'slot-active' : ''}`}
-               style={{ '--team': TEAM[team].color, '--team-soft': TEAM[team].soft }}>
-            {hero && <HeroArt hero={hero} size="sm" dim={!active} />}
-            {hero && !active && <span className="ban-x absolute inset-0" aria-hidden="true" />}
-            {!hero && sl.status === 'skipped' && <span className="absolute inset-0 flex items-center justify-center text-mute">–</span>}
-            {!hero && sl.status !== 'skipped' && <span className="absolute inset-0 flex items-center justify-center text-[11px] text-mute/70 font-display">{i + 1}</span>}
+          <div key={i} title={title} className={`ban-chip w-7 h-7 min-[400px]:w-9 min-[400px]:h-9 sm:w-12 sm:h-12 ${active ? 'slot-active' : ''}`}
+               style={{ '--team': TEAM[team].color, '--ring': TEAM[team].ring }}>
+            <div className="absolute inset-0 rounded-full overflow-hidden bg-panel2">
+              {hero && <HeroArt hero={hero} size="sm" dim={!active} />}
+              {!hero && sl.status === 'skipped' && <span className="absolute inset-0 flex items-center justify-center text-mute">–</span>}
+              {!hero && sl.status !== 'skipped' && <span className="absolute inset-0 flex items-center justify-center text-xs text-mute font-display font-bold">{i + 1}</span>}
+            </div>
+            {hero && !active && <NoEntry size={14} />}
           </div>
         );
       })}
@@ -1188,28 +1224,31 @@ function BanRow({ team, slots }) {
   );
 }
 
-function PickColumn({ team, slots }) {
+// Pick rows: side edge, portrait, name, and the pick's place in the whole draft (1 to 10)
+function PickColumn({ team, slots, pickNo }) {
+  const red = team === 'red';
   return (
     <div className="grid grid-cols-5 lg:grid-cols-1 gap-2">
       {slots.map((sl, i) => {
         const hero = sl.heroId ? HERO_BY_ID[sl.heroId] : null;
         const active = sl.status === 'active';
+        const no = pickNo[sl.step.index];
         const sub = active ? 'Previewing' : sl.auto === 'random' ? 'Random · timed out' : sl.auto === 'preview' ? 'Auto-locked · timed out' : hero && hero.roles.join(', ');
         return (
-          <div key={i} className={`relative h-24 sm:h-28 lg:h-[88px] overflow-hidden pick-card pick-card-${team} ${hero ? 'is-filled' : ''} ${team === 'blue' ? 'pick-blue' : 'pick-red'} rounded-md lg:rounded-none ${active ? 'slot-active' : ''}`}
-               style={{ '--team': TEAM[team].color, '--team-soft': TEAM[team].soft }}>
-            <div className="absolute inset-y-0 w-1" style={{ background: TEAM[team].color, [team === 'blue' ? 'left' : 'right']: 0, opacity: hero ? 1 : 0.35 }} />
+          <div key={i} className={`pick-row pick-row-${team} ${hero ? 'is-filled' : ''} ${active ? 'slot-active' : ''} h-24 sm:h-28 lg:h-[76px]`}
+               style={{ '--team': TEAM[team].color, '--ring': TEAM[team].ring }}>
+            <span className={`pick-no ${red ? 'left-1.5' : 'right-1.5'}`} aria-label={`Pick ${no} of the draft`}>{no}</span>
             {hero ? (
-              <div className={`flex h-full ${team === 'red' ? 'lg:flex-row-reverse' : ''} flex-col lg:flex-row`}>
-                <div className={`h-14 lg:h-full lg:w-[88px] shrink-0 ${active ? 'opacity-70' : ''}`}><HeroArt hero={hero} size="md" /></div>
-                <div className={`p-2 lg:px-3 flex flex-col justify-center ${team === 'red' ? 'lg:text-right' : ''}`}>
+              <div className={`flex h-full flex-col lg:flex-row ${red ? 'lg:flex-row-reverse' : ''}`}>
+                <div className={`h-14 lg:h-full lg:w-[76px] shrink-0 ${active ? 'opacity-70' : ''}`}><HeroArt hero={hero} size="md" /></div>
+                <div className={`p-2 lg:px-3 flex flex-col justify-center min-w-0 ${red ? 'lg:text-right lg:pl-8' : 'lg:pr-8'}`}>
                   <div className="font-display text-sm sm:text-base lg:text-xl font-bold leading-tight truncate">{hero.name}</div>
                   <div className="text-[11px] lg:text-xs text-mute truncate">{sub}</div>
                 </div>
               </div>
             ) : (
-              <div className={`h-full flex flex-col justify-center px-3 ${team === 'red' ? 'items-end' : ''}`}>
-                <div className={`font-display text-lg lg:text-2xl font-bold ${active ? TEAM[team].text : 'text-line'}`}>{sl.step.label}</div>
+              <div className={`h-full flex flex-col justify-center px-3 ${red ? 'items-end lg:pl-8' : 'lg:pr-8'}`}>
+                <div className={`font-display text-lg lg:text-2xl font-bold ${active ? 'text-ink' : 'text-mute/60'}`}>{sl.step.label}</div>
                 <div className="text-[11px] lg:text-xs text-mute">{active ? 'Choosing…' : `Step ${sl.step.index + 1}`}</div>
               </div>
             )}
@@ -1223,7 +1262,7 @@ function PickColumn({ team, slots }) {
 function Chip({ on, children, onClick, color }) {
   return (
     <button type="button" onClick={onClick} aria-pressed={on}
-      className={`h-9 px-3 rounded-full text-sm border transition-colors ${on ? 'bg-ink text-ground border-ink font-semibold' : 'bg-panel border-line text-ink/85 hover:border-mute'}`}>
+      className={`h-9 px-3 rounded-full text-sm border transition-colors ${on ? 'bg-accent text-on-accent border-accent font-semibold' : 'bg-panel border-line text-ink/85 hover:border-mute'}`}>
       {color && <span className="inline-block w-2 h-2 rounded-full mr-1.5 align-middle" style={{ background: color }} />}{children}
     </button>
   );
@@ -1233,7 +1272,7 @@ function Chip({ on, children, onClick, color }) {
 function Btn({ onClick, disabled, children, kbd, label, primary }) {
   return (
     <button type="button" onClick={onClick} disabled={disabled} aria-label={label} title={label}
-      className={`h-10 px-3 rounded-lg border text-sm font-semibold flex items-center gap-2 transition-colors disabled:opacity-35 disabled:cursor-not-allowed ${primary ? 'bg-ink text-ground border-ink' : 'bg-panel border-line text-ink hover:border-mute'}`}>
+      className={`h-10 px-3 rounded-md border text-sm font-semibold flex items-center gap-2 btn-ledge disabled:opacity-35 disabled:cursor-not-allowed ${primary ? 'bg-accent text-on-accent border-accent' : 'btn-quiet'}`}>
       {children}
       {kbd && <kbd className={`hidden sm:inline text-[10px] font-medium px-1.5 py-0.5 rounded border ${primary ? 'border-ground/30' : 'border-line text-mute'}`}>{kbd}</kbd>}
     </button>
@@ -1274,15 +1313,15 @@ function SettingsDialog({ settings, onChange, onClose }) {
     const v = Math.max(5, Math.min(600, Math.round(n)));
     setCustom(String(v)); onChange({ stepSeconds: v });
   };
-  const Legend = ({ children }) => <legend className="text-sm text-mute mb-2">{children}</legend>;
+  const Legend = ({ children }) => <legend className="text-sm font-semibold mb-2">{children}</legend>;
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
+    <div className="fixed inset-0 z-50 bg-[#13251b]/60 flex items-center justify-center p-4" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
       <div role="dialog" aria-modal="true" aria-labelledby="settings-title" tabIndex={-1} ref={ref}
            onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }}
-           className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-xl bg-panel border border-line p-5 flex flex-col gap-5 outline-none">
+           className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-md bg-panel border border-line p-5 flex flex-col gap-5 outline-none">
         <div className="flex items-center justify-between">
           <h2 id="settings-title" className="font-display text-2xl font-bold">Timer settings</h2>
-          <button type="button" onClick={onClose} aria-label="Close" className="h-9 w-9 rounded-lg hover:bg-panel2 text-2xl leading-none">×</button>
+          <button type="button" onClick={onClose} aria-label="Close" className="h-9 w-9 rounded-md hover:bg-panel2 text-2xl leading-none">×</button>
         </div>
         <fieldset>
           <Legend>Time per step</Legend>
@@ -1295,7 +1334,7 @@ function SettingsDialog({ settings, onChange, onClose }) {
             <input type="number" min="5" max="600" inputMode="numeric" value={custom} placeholder="–"
                    onChange={e => setCustom(e.target.value)} onBlur={commitCustom}
                    onKeyDown={e => { if (e.key === 'Enter') commitCustom(); }}
-                   className="w-24 h-9 rounded-lg bg-ground border border-line px-2 text-base text-ink outline-none focus:border-mute" />
+                   className="w-24 h-9 rounded-md bg-panel border border-mute/60 px-2 text-base text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent/25" />
             seconds (5 to 600)
           </label>
         </fieldset>
@@ -1303,7 +1342,7 @@ function SettingsDialog({ settings, onChange, onClose }) {
           <Legend>When a ban runs out of time</Legend>
           {[['skip', 'Skip the ban (no hero is banned)'], ['random', 'Ban a random available hero']].map(([v, l]) => (
             <label key={v} className="flex items-center gap-2 min-h-9 py-1 cursor-pointer">
-              <input type="radio" name="banTimeout" checked={settings.banTimeout === v} onChange={() => onChange({ banTimeout: v })} className="w-4 h-4 accent-white" />
+              <input type="radio" name="banTimeout" checked={settings.banTimeout === v} onChange={() => onChange({ banTimeout: v })} className="w-4 h-4 accent-accent" />
               {l}
             </label>
           ))}
@@ -1313,11 +1352,11 @@ function SettingsDialog({ settings, onChange, onClose }) {
           <p className="text-sm">A random available hero is locked in. Picks can't be skipped.</p>
         </fieldset>
         <label className="flex items-start gap-2 cursor-pointer text-sm">
-          <input type="checkbox" checked={settings.lockPreviewOnTimeout} onChange={e => onChange({ lockPreviewOnTimeout: e.target.checked })} className="w-4 h-4 mt-1 accent-white" />
+          <input type="checkbox" checked={settings.lockPreviewOnTimeout} onChange={e => onChange({ lockPreviewOnTimeout: e.target.checked })} className="w-4 h-4 mt-1 accent-accent" />
           <span>If a hero is previewed when time runs out, lock that hero instead (bans and picks)</span>
         </label>
         <p className="text-xs text-mute">Changing the time restarts the clock for the current step. Settings are saved on this device.</p>
-        <button type="button" onClick={onClose} className="h-11 rounded-lg bg-ink text-ground font-display text-lg font-bold">Done</button>
+        <button type="button" onClick={onClose} className="h-11 rounded-md bg-accent text-on-accent font-display text-lg font-bold btn-ledge">Done</button>
       </div>
     </div>
   );
@@ -1354,17 +1393,17 @@ function HeroGrid({ draft, dispatch, teams }) {
   }, [q, role, lane, hideUsed, draft.history, draft.cursor, draft.locks]);
 
   return (
-    <section className="flex flex-col min-h-0 bg-panel/60 rounded-xl border border-line">
+    <section className="flex flex-col min-h-0 bg-panel rounded-md">
       <div className="p-3 flex flex-col gap-2 border-b border-line">
         <div className="flex flex-wrap gap-2 items-center">
           <label className="relative grow min-w-[180px]">
             <span className="sr-only">Search heroes</span>
             <input id="hero-search" value={q} onChange={e => setQ(e.target.value)} placeholder="Search heroes" type="search"
-              className="w-full h-10 rounded-lg bg-ground border border-line pl-3 pr-10 text-base text-ink placeholder:text-mute focus:border-mute outline-none" />
+              className="w-full h-10 rounded-md bg-panel border border-mute/60 pl-3 pr-10 text-base text-ink placeholder:text-mute focus:border-accent focus:ring-2 focus:ring-accent/25 outline-none" />
             <kbd className="absolute right-2 top-1/2 -translate-y-1/2 text-[11px] text-mute border border-line rounded px-1.5 py-0.5 pointer-events-none">/</kbd>
           </label>
           <label className="flex items-center gap-2 text-sm text-ink/85 h-10 px-2 cursor-pointer select-none">
-            <input type="checkbox" checked={hideUsed} onChange={e => setHideUsed(e.target.checked)} className="w-4 h-4 accent-white" />
+            <input type="checkbox" checked={hideUsed} onChange={e => setHideUsed(e.target.checked)} className="w-4 h-4 accent-accent" />
             Hide unavailable
           </label>
         </div>
@@ -1397,8 +1436,8 @@ function HeroGrid({ draft, dispatch, teams }) {
                     aria-pressed={sel}
                     title={lk ? `${h.name}: ${lk.text}${lk.blocks ? '' : ' (still open for this step)'}` : h.name}
                     aria-label={`${h.name}, ${h.roles.join(' and ')}${u ? `, ${u.action === 'ban' ? 'banned' : 'picked'} by ${sides[u.team].name}` : ''}${lk ? `, ${lk.text}` : ''}`}
-                    className={`hero-tile group text-left rounded-lg overflow-hidden bg-panel2 border ${sel ? 'border-transparent' : 'border-line'} ${blocked ? 'cursor-not-allowed' : 'hover:border-mute'}`}
-                    style={sel ? { boxShadow: `0 0 0 2px ${TEAM[active].color}, 0 0 18px ${TEAM[active].soft}` } : null}>
+                    className={`hero-tile group text-left rounded-md overflow-hidden bg-panel2 border ${sel ? 'border-transparent' : 'border-line'} ${blocked ? 'cursor-not-allowed' : 'hover:border-mute'}`}
+                    style={sel ? { outline: `3px solid ${TEAM[active].ring}`, outlineOffset: 2 } : null}>
                     <div className="relative aspect-square">
                       <HeroArt hero={h} size="md" dim={blocked} />
                       {u && <span className="absolute bottom-1 left-1 text-[10px] px-1.5 py-0.5 rounded font-semibold text-white"
@@ -1414,10 +1453,10 @@ function HeroGrid({ draft, dispatch, teams }) {
           )}
         </div>
         {pausedOverlay && (
-          <div className="absolute inset-0 bg-ground/80 backdrop-blur-[2px] flex flex-col items-center justify-center gap-3 text-center p-6 rounded-b-xl">
+          <div className="absolute inset-0 bg-ground/80 backdrop-blur-[2px] flex flex-col items-center justify-center gap-3 text-center p-6 rounded-b-md">
             <div className="font-display text-4xl font-extrabold tracking-wider">PAUSED</div>
             <div className="text-mute text-sm max-w-xs">The clock is stopped. Press Space or Resume to keep drafting.</div>
-            <button type="button" onClick={() => dispatch({ type: 'RESUME' })} className="h-11 px-6 rounded-lg bg-ink text-ground font-display text-lg font-bold flex items-center gap-2"><Icon name="play" />Resume</button>
+            <button type="button" onClick={() => dispatch({ type: 'RESUME' })} className="h-11 px-6 rounded-md bg-accent text-on-accent btn-ledge font-display text-lg font-bold flex items-center gap-2"><Icon name="play" />Resume</button>
           </div>
         )}
       </div>
@@ -1437,7 +1476,7 @@ function TimeoutNotice({ draft }) {
   const msg = last.auto === 'skip' ? `${who} ran out of time on ${label}, so it was skipped.`
             : last.auto === 'random' ? `${who} ran out of time on ${label}. ${hero.name} was locked in at random.`
             : `${who} ran out of time on ${label}. The previewed hero, ${hero.name}, was locked in.`;
-  return <div role="status" className="notice text-sm px-3 py-2 rounded-lg">{msg}</div>;
+  return <div role="status" className="notice text-sm px-3 py-2 rounded-md">{msg}</div>;
 }
 
 function LockBar({ draft, dispatch, gameNumber, onWinner }) {
@@ -1446,7 +1485,7 @@ function LockBar({ draft, dispatch, gameNumber, onWinner }) {
   const active = E.getActiveTeam(draft);
   if (E.isFinished(draft)) {
     return (
-      <div className="rounded-xl bg-panel border border-line p-4 flex flex-col gap-3">
+      <div className="rounded-md bg-panel border border-line p-4 flex flex-col gap-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div className="font-display text-2xl font-bold">Draft complete. Who won Game {gameNumber}?</div>
           <button onClick={() => dispatch({ type: 'UNDO' })} className="text-sm text-mute hover:text-ink flex items-center gap-1.5"><Icon name="undo" size={14} />Undo last pick</button>
@@ -1454,8 +1493,8 @@ function LockBar({ draft, dispatch, gameNumber, onWinner }) {
         <div className="grid grid-cols-2 gap-2">
           {['blue', 'red'].map(side => (
             <button key={side} type="button" onClick={() => onWinner(sides[side].id)}
-              className="min-h-12 px-3 py-2 rounded-lg font-display text-lg font-bold text-white flex items-center justify-center gap-2"
-              style={{ background: TEAM[side].color }}>
+              className="min-h-12 px-3 py-2 rounded-md btn-ledge font-display text-lg font-bold text-white flex items-center justify-center gap-2"
+              style={{ background: TEAM[side].color, '--ledge': TEAM[side].dark }}>
               <TeamTag team={sides[side]} /> <span className="truncate">{sides[side].name} won</span>
             </button>
           ))}
@@ -1468,15 +1507,15 @@ function LockBar({ draft, dispatch, gameNumber, onWinner }) {
   const t = { ...TEAM[active], name: sides[active].name };
   const verb = step.action === 'ban' ? 'ban' : 'pick';
   return (
-    <div className="rounded-xl bg-panel border border-line p-3 flex items-center gap-3">
-      <div className="w-14 h-14 rounded-lg overflow-hidden bg-panel2 border border-line shrink-0">{hero && <HeroArt hero={hero} size="sm" />}</div>
+    <div className="rounded-md bg-panel border border-line p-3 flex items-center gap-3">
+      <div className="w-14 h-14 rounded-md overflow-hidden bg-panel2 border border-line shrink-0">{hero && <HeroArt hero={hero} size="sm" />}</div>
       <div className="grow">
         <div className="font-display text-xl font-bold leading-tight truncate">{draft.paused ? 'Draft paused' : hero ? hero.name : `Choose a hero to ${verb}`}</div>
         <div className="text-mute text-sm truncate">{t.name}, {step.label.toLowerCase()}{hero ? ` · ${hero.roles.join(', ')}` : ''}</div>
       </div>
       <button type="button" disabled={!hero || draft.paused} onClick={() => dispatch({ type: 'LOCK' })}
-        className="lock-btn h-12 px-6 sm:px-9 font-display text-xl font-extrabold tracking-wide text-white disabled:opacity-35 disabled:cursor-not-allowed shrink-0 flex items-center gap-2"
-        style={{ backgroundColor: t.color }}>
+        className="h-12 px-6 sm:px-9 rounded-md btn-ledge font-display text-xl font-extrabold tracking-wide text-white disabled:opacity-35 disabled:cursor-not-allowed shrink-0 flex items-center gap-2"
+        style={{ backgroundColor: t.color, '--ledge': t.dark }}>
         LOCK IN <kbd className="hidden sm:inline text-[10px] font-medium px-1.5 py-0.5 rounded border border-white/40">Enter</kbd>
       </button>
     </div>
@@ -1577,7 +1616,7 @@ function MiniHero({ id, banned = false, empty = false, size = 40 }) {
     <div className="relative rounded-md overflow-hidden bg-panel2 border border-line shrink-0" style={{ width: size, height: size }}
          title={hero ? hero.name : empty ? 'Not decided yet' : 'Skipped'}>
       {hero && <HeroArt hero={hero} size="sm" dim={banned} />}
-      {hero && banned && <span className="ban-x absolute inset-0" aria-hidden="true" />}
+      {hero && banned && <span className="absolute right-0.5 bottom-0.5"><NoEntry size={Math.max(10, Math.round(size * 0.36))} /></span>}
       {!hero && !empty && <span className="absolute inset-0 flex items-center justify-center text-mute">–</span>}
     </div>
   );
@@ -1586,7 +1625,7 @@ function MiniHero({ id, banned = false, empty = false, size = 40 }) {
 function ScoreLine({ series }) {
   const T = series.teams, sc = S.getScore(series);
   return (
-    <div className="rounded-xl bg-panel border border-line px-4 py-3 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+    <div className="rounded-md bg-panel border border-line px-4 py-3 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
       <div className="flex items-center gap-2 min-w-0"><TeamTag team={T.A} /><span className="font-display text-lg sm:text-2xl font-bold truncate">{T.A.name}</span></div>
       <div className="text-center">
         <div className="font-display text-4xl font-extrabold tabular-nums leading-none">{sc.A}<span className="text-mute mx-2">–</span>{sc.B}</div>
@@ -1598,11 +1637,11 @@ function ScoreLine({ series }) {
 }
 
 const TEAM_COLORS = ['#22c3a6', '#f5a524', '#e94b8a', '#8b5cf6', '#3fb950', '#f97316', '#38bdf8', '#e5e7eb'];
-const INPUT = 'h-11 rounded-lg bg-ground border border-line px-3 text-base text-ink outline-none focus:border-mute';
+const INPUT = 'h-11 rounded-md bg-panel border border-mute/60 px-3 text-base text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent/25';
 function Opt({ label, note, children }) {
   return (
     <div>
-      <div className="text-sm text-mute mb-1.5">{label}</div>
+      <div className="text-sm font-semibold mb-1.5">{label}</div>
       <div className="flex flex-wrap gap-1.5 items-center">{children}</div>
       {note && <p className="text-xs text-mute mt-1.5">{note}</p>}
     </div>
@@ -1628,22 +1667,22 @@ function SetupScreen({ series, onStart, onCancel }) {
       </div>
       <div className="grid sm:grid-cols-2 gap-3">
         {['A', 'B'].map((id, n) => (
-          <fieldset key={id} className="rounded-xl bg-panel border border-line p-4 flex flex-col gap-3">
+          <fieldset key={id} className="rounded-md bg-panel border border-line p-4 flex flex-col gap-3">
             <legend className="sr-only">Team {n + 1}</legend>
             <div className="flex items-center justify-between">
               <span className="font-display text-xl font-bold">Team {n + 1}</span>
               <TeamTag team={preview(id)} />
             </div>
-            <label className="flex flex-col gap-1 text-sm text-mute">Team name
+            <label className="flex flex-col gap-1 text-sm font-semibold">Team name
               <input value={teams[id].name} maxLength={32} required onChange={e => setTeam(id, { name: e.target.value })} className={INPUT} />
             </label>
-            <label className="flex flex-col gap-1 text-sm text-mute">Tag, up to 5 letters
+            <label className="flex flex-col gap-1 text-sm font-semibold">Tag, up to 5 letters
               <input value={teams[id].tag} maxLength={5} placeholder="Auto" onChange={e => setTeam(id, { tag: e.target.value.toUpperCase().replace(/\s/g, '') })} className={`${INPUT} w-32 uppercase`} />
             </label>
           </fieldset>
         ))}
       </div>
-      <section className="rounded-xl bg-panel border border-line p-4 flex flex-col gap-4">
+      <section className="rounded-md bg-panel border border-line p-4 flex flex-col gap-4">
         <Opt label="Series length" note={`First to ${Math.ceil(bestOf / 2)} game win${bestOf > 1 ? 's' : ''} takes the series.`}>
           {S.BEST_OF.map(n => <Chip key={n} on={bestOf === n} onClick={() => setBestOf(n)}>Bo{n}</Chip>)}
         </Opt>
@@ -1659,15 +1698,15 @@ function SetupScreen({ series, onStart, onCancel }) {
         <Opt label="Game 1 sides">
           <span className="h-9 px-3 rounded-full bg-blue/20 border border-blue text-sm flex items-center gap-2"><TeamTag team={preview(blue)} side="blue" /> Blue side, first pick</span>
           <span className="h-9 px-3 rounded-full bg-red/20 border border-red text-sm flex items-center gap-2"><TeamTag team={preview(red)} side="red" /> Red side, last pick</span>
-          <button type="button" onClick={() => setFirstBlue(red)} className="h-9 px-3 rounded-full border border-line text-sm hover:border-mute">⇄ Swap sides</button>
+          <button type="button" onClick={() => setFirstBlue(red)} className="h-9 px-3 rounded-full pill-link text-sm font-semibold">⇄ Swap sides</button>
         </Opt>
         <Opt label="Draft order">
           {Object.values(E.FORMATS).map(f => <Chip key={f.id} on={formatId === f.id} onClick={() => setFormatId(f.id)}>{f.name}</Chip>)}
         </Opt>
       </section>
       <div className="flex flex-wrap gap-2 justify-end">
-        {onCancel && <button type="button" onClick={onCancel} className="h-12 px-5 rounded-lg bg-panel border border-line font-display text-lg font-bold">Keep the current series</button>}
-        <button type="submit" className="h-12 px-8 rounded-lg bg-ink text-ground font-display text-xl font-extrabold">Start Game 1</button>
+        {onCancel && <button type="button" onClick={onCancel} className="h-12 px-5 rounded-md btn-quiet btn-ledge font-display text-lg font-bold">Keep the current series</button>}
+        <button type="submit" className="h-12 px-8 rounded-md bg-accent text-on-accent font-display text-xl font-extrabold btn-ledge">Start Game 1</button>
       </div>
       {onCancel && <p className="text-xs text-mute text-right">Starting a new series replaces the one in progress.</p>}
     </form>
@@ -1682,8 +1721,8 @@ function SidePicker({ series, dispatch, onSummary }) {
   const locked = series.fearless !== 'off' ? Object.keys(S.getUsedInSeries(series)).length : 0;
   const Choice = ({ side, blueTeam }) => (
     <button type="button" onClick={() => dispatch({ type: 'CHOOSE_SIDE', blue: blueTeam })}
-      className="rounded-xl p-5 text-left border-2 transition-shadow hover:shadow-[0_0_32px_-6px_var(--c)] flex flex-col gap-2"
-      style={{ borderColor: TEAM[side].color, background: `${TEAM[side].color}1f`, '--c': TEAM[side].color }}>
+      className="rounded-md p-5 text-left border-2 btn-ledge flex flex-col gap-2 bg-panel"
+      style={{ borderColor: TEAM[side].color, '--ledge': TEAM[side].color }}>
       <span className={`font-display text-3xl font-extrabold ${TEAM[side].text}`}>{side === 'blue' ? 'Blue side' : 'Red side'}</span>
       <span className="text-sm text-ink/85">{side === 'blue' ? 'First pick, shown on the left' : 'Last pick, shown on the right'}</span>
       <span className="text-sm text-mute flex flex-wrap items-center gap-1.5">
@@ -1706,8 +1745,8 @@ function SidePicker({ series, dispatch, onSummary }) {
         <Choice side="red" blueTeam={opp} />
       </div>
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={() => dispatch({ type: 'UNDO_RESULT' })} className="h-11 px-4 rounded-lg bg-panel border border-line text-sm font-semibold flex items-center gap-2"><Icon name="undo" />Change Game {last.number} result</button>
-        <button type="button" onClick={onSummary} className="h-11 px-4 rounded-lg bg-panel border border-line text-sm font-semibold flex items-center gap-2"><Icon name="list" />Series summary</button>
+        <button type="button" onClick={() => dispatch({ type: 'UNDO_RESULT' })} className="h-11 px-4 rounded-md btn-quiet btn-ledge text-sm font-semibold flex items-center gap-2"><Icon name="undo" />Change Game {last.number} result</button>
+        <button type="button" onClick={onSummary} className="h-11 px-4 rounded-md btn-quiet btn-ledge text-sm font-semibold flex items-center gap-2"><Icon name="list" />Series summary</button>
       </div>
     </section>
   );
@@ -1717,12 +1756,12 @@ function GameCard({ g, series, onCard }) {
   const T = series.teams, d = g.draft, board = E.getBoard(d), total = E.draftStepCount(d);
   const status = g.winner ? null : E.isFinished(d) ? 'Draft done, result not recorded' : `In progress, step ${Math.min(d.cursor + 1, total)} of ${total}`;
   return (
-    <article className="rounded-xl bg-panel border border-line overflow-hidden">
-      <header className="flex items-center justify-between gap-2 px-4 py-2 border-b border-line bg-panel2">
+    <article className="rounded-md bg-panel border border-line overflow-hidden">
+      <header className="flex items-center justify-between gap-2 px-4 py-2 brand-band">
         <h2 className="font-display text-xl font-bold">Game {g.number}</h2>
-        <span className="text-sm text-mute flex items-center gap-1.5">
+        <span className="text-sm text-white/85 flex items-center gap-1.5">
           {g.winner ? <><TeamTag team={T[g.winner]} side={S.sideOfTeam(g, g.winner)} /> won</> : status}
-          {E.isFinished(d) && onCard && <button type="button" onClick={() => onCard(g)} className="ml-2 h-8 px-3 rounded-md bg-panel border border-line text-ink text-xs font-semibold hover:border-mute">Summary card</button>}
+          {E.isFinished(d) && onCard && <button type="button" onClick={() => onCard(g)} className="ml-2 h-8 px-3 rounded-md bg-white/15 border border-white/50 text-white text-xs font-semibold hover:bg-white/25">Summary card</button>}
         </span>
       </header>
       <div className="grid md:grid-cols-2">
@@ -1735,7 +1774,7 @@ function GameCard({ g, series, onCard }) {
                 <TeamTag team={T[tid]} side={side} />
                 <span className="font-display text-lg font-bold truncate">{T[tid].name}</span>
                 <span className={`text-xs font-semibold ${TEAM[side].text}`}>{side === 'blue' ? 'BLUE' : 'RED'}</span>
-                {g.winner === tid && <span className="ml-auto text-xs font-bold px-2 py-0.5 rounded bg-ink text-ground">WIN</span>}
+                {g.winner === tid && <span className="ml-auto text-xs font-bold px-2 py-0.5 rounded bg-accent text-on-accent">WIN</span>}
               </div>
               <div>
                 <div className="text-xs text-mute mb-1">Bans</div>
@@ -1781,16 +1820,16 @@ function SummaryScreen({ series, onClose, onRematch, onNewSeries, onUndoResult, 
           </h1>
         </div>
         <div className="flex flex-wrap gap-2">
-          {onClose && <button type="button" onClick={onClose} className="h-11 px-5 rounded-lg bg-ink text-ground font-display text-lg font-bold">Back to the draft</button>}
-          {winner && <button type="button" onClick={onUndoResult} className="h-11 px-4 rounded-lg bg-panel border border-line text-sm font-semibold flex items-center gap-2"><Icon name="undo" />Change last result</button>}
-          <button type="button" onClick={onRematch} className="h-11 px-4 rounded-lg bg-panel border border-line text-sm font-semibold">Rematch with same settings</button>
-          <button type="button" onClick={onNewSeries} className={`h-11 px-4 rounded-lg text-sm font-semibold ${winner ? 'bg-ink text-ground' : 'bg-panel border border-line'}`}>New series</button>
+          {onClose && <button type="button" onClick={onClose} className="h-11 px-5 rounded-md bg-accent text-on-accent font-display text-lg font-bold btn-ledge">Back to the draft</button>}
+          {winner && <button type="button" onClick={onUndoResult} className="h-11 px-4 rounded-md btn-quiet btn-ledge text-sm font-semibold flex items-center gap-2"><Icon name="undo" />Change last result</button>}
+          <button type="button" onClick={onRematch} className="h-11 px-4 rounded-md btn-quiet btn-ledge text-sm font-semibold">Rematch with same settings</button>
+          <button type="button" onClick={onNewSeries} className={`h-11 px-4 rounded-md text-sm font-semibold ${winner ? 'bg-accent text-on-accent' : 'btn-quiet'} btn-ledge`}>New series</button>
         </div>
       </div>
       <ScoreLine series={series} />
       {series.games.map(g => <GameCard key={g.number} g={g} series={series} onCard={onCard} />)}
       {series.fearless !== 'off' && (
-        <section className="rounded-xl bg-panel border border-line p-4">
+        <section className="rounded-md bg-panel border border-line p-4">
           <h2 className="font-display text-xl font-bold">Fearless pool: {usedIds.length} heroes picked so far</h2>
           <p className="text-mute text-sm">{series.fearless === 'global' ? 'Each one is locked for both teams in later games.' : 'Each one is locked only for the team that picked it.'}</p>
           <div className="grid sm:grid-cols-2 gap-4 mt-3">
@@ -1851,7 +1890,7 @@ function cardAlt(entry) {
 
 // ---- Summary card, drawn on a canvas so the PNG matches the screen ----
 const CARD_W = 1200, CARD_H = 675;
-const DISP = '"Saira Condensed", system-ui, sans-serif', BODY = 'Saira, system-ui, sans-serif';
+const DISP = '"Sofia Sans Extra Condensed", "Sofia Sans", system-ui, sans-serif', BODY = '"Sofia Sans", system-ui, sans-serif';
 function rr(ctx, x, y, w, h, r) {
   ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
   ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
@@ -1875,23 +1914,41 @@ function preloadCard(entry) {
   const ids = [...b.blue.bans, ...b.red.bans, ...b.blue.lanes, ...b.red.lanes].filter(Boolean);
   return Promise.all(ids.map(id => { const im = heroImg(HERO_BY_ID[id]); return im && im.decode ? im.decode().catch(() => {}) : null; }));
 }
-function drawTile(ctx, hero, x, y, size, dim) {
-  ctx.save(); rr(ctx, x, y, size, size, Math.round(size * 0.14)); ctx.clip();
-  ctx.fillStyle = '#1a2245'; ctx.fillRect(x, y, size, size);
+// Card colours: the dark board's palette, plus the Green Aces brand band on top
+const CARD = { navy: '#0e1a3a', row: '#15244a', pill: '#1c2e5a', line: '#30426e', ink: '#eef2fb', mute: '#a0accc', brand: '#05552e' };
+function drawTile(ctx, hero, x, y, size, dim, round = false) {
+  ctx.save();
+  if (round) { ctx.beginPath(); ctx.arc(x + size / 2, y + size / 2, size / 2, 0, Math.PI * 2); } else rr(ctx, x, y, size, size, Math.round(size * 0.1));
+  ctx.clip();
+  ctx.fillStyle = CARD.pill; ctx.fillRect(x, y, size, size);
   const im = hero ? heroImg(hero) : null;
   if (im && im.complete && im.naturalWidth) {
     ctx.drawImage(im, x, y, size, size);
-    if (dim) { ctx.fillStyle = 'rgba(11,16,36,0.6)'; ctx.fillRect(x, y, size, size); }
   } else if (hero) {
     const c = ROLE_COLORS[hero.roles[0]] || ROLE_COLORS.Fighter;
     const g = ctx.createRadialGradient(x + size * 0.3, y + size * 0.15, 0, x + size * 0.3, y + size * 0.15, size * 1.15);
-    g.addColorStop(0, c + 'ee'); g.addColorStop(0.55, c + '66'); g.addColorStop(1, '#0b1024');
+    g.addColorStop(0, c + 'ee'); g.addColorStop(0.55, c + '66'); g.addColorStop(1, CARD.navy);
     ctx.fillStyle = g; ctx.fillRect(x, y, size, size);
     ctx.fillStyle = '#ffffffe6'; ctx.font = `800 ${Math.round(size * 0.4)}px ${DISP}`;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(initials(hero.name), x + size / 2, y + size / 2 + 1);
-    if (dim) { ctx.fillStyle = 'rgba(11,16,36,0.6)'; ctx.fillRect(x, y, size, size); }
   }
+  if (hero && dim) { ctx.fillStyle = 'rgba(14,26,58,0.55)'; ctx.fillRect(x, y, size, size); }
+  ctx.restore();
+}
+// Red "no entry" badge, same as on screen
+function drawNoEntry(ctx, cx, cy, r) {
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = '#c42f47'; ctx.fill();
+  ctx.lineWidth = 1.5; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+  const d = r * 0.48; ctx.lineWidth = 2; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(cx - d, cy + d); ctx.lineTo(cx + d, cy - d); ctx.stroke(); ctx.lineCap = 'butt';
+}
+// The Green Aces arrow (same paths as the header SVG), height h at x, y
+function drawArrow(ctx, x, y, h) {
+  const s = h / 279;
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.translate(-120, -84);
+  ctx.fillStyle = '#f1f4f2'; ctx.fill(new Path2D('M120 84 342 223.5H266L156 154zM141 223.5l28-10 5-23.5 55 33.5z'));
+  ctx.fillStyle = '#b9bcbb'; ctx.fill(new Path2D('M120 363 342 223.5H266L156 293zM141 223.5l28 10 5 23.5 55-33.5z'));
   ctx.restore();
 }
 function drawCard(canvas, entry, scale = 2) {
@@ -1900,89 +1957,87 @@ function drawCard(canvas, entry, scale = 2) {
   canvas.width = CARD_W * scale; canvas.height = CARD_H * scale;
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
   const b = entryBoard(entry);
-  const BLUE = TEAM.blue.color, RED = TEAM.red.color;
+  const BLUE = TEAM.blue.color, RED = TEAM.red.color, M = 32, CX = CARD_W / 2;
 
-  ctx.fillStyle = '#0b1024'; ctx.fillRect(0, 0, CARD_W, CARD_H);
-  const glow = (x0, x1, rgb) => { const g = ctx.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, `rgba(${rgb},0.24)`); g.addColorStop(1, `rgba(${rgb},0)`); ctx.fillStyle = g; ctx.fillRect(Math.min(x0, x1), 0, Math.abs(x1 - x0), CARD_H); };
-  glow(0, CARD_W * 0.42, '47,125,255'); glow(CARD_W, CARD_W * 0.58, '255,61,85');
-  ctx.fillStyle = BLUE; ctx.fillRect(0, 0, CARD_W / 2, 6);
-  ctx.fillStyle = RED; ctx.fillRect(CARD_W / 2, 0, CARD_W / 2, 6);
+  // Brand band
+  ctx.fillStyle = CARD.navy; ctx.fillRect(0, 0, CARD_W, CARD_H);
+  ctx.fillStyle = CARD.brand; ctx.fillRect(0, 0, CARD_W, 60);
+  drawArrow(ctx, M, 14, 32);
+  ctx.fillStyle = '#ffffff'; ctx.font = `800 26px ${DISP}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillText('DLSU GREEN ACES', M + 38, 31);
+  const brandW = ctx.measureText('DLSU GREEN ACES').width;
+  ctx.font = `600 16px ${BODY}`; ctx.fillStyle = 'rgba(255,255,255,0.75)';
+  ctx.fillText('Draft summary', M + 38 + brandW + 12, 32);
+  ctx.textAlign = 'right';
+  const info = [entry.bestOf > 1 ? `Game ${entry.game}, best of ${entry.bestOf}` : 'Single game', (E.FORMATS[entry.formatId] || E.FORMATS.mpl).name + ' order'].join(' · ');
+  ctx.fillText(info, CARD_W - M, 32);
 
-  // Header: tag chip, side, winner, team name — mirrored
+  // Team strips: solid side colour, name, tag, and a WON chip on the winner
+  const SY = 76, SH = 66, SW = CX - M - 6;
   for (const sd of ['blue', 'red']) {
-    const R = sd === 'red', t = entry.teams[sd];
-    let x = R ? CARD_W - 48 : 48;
-    const chip = (text, bg, fg, font) => {
-      ctx.font = font; const w = Math.ceil(ctx.measureText(text).width) + 18;
+    const R = sd === 'red', t = entry.teams[sd], x0 = R ? CX + 6 : M;
+    rr(ctx, x0, SY, SW, SH, 6); ctx.fillStyle = R ? RED : BLUE; ctx.fill();
+    let x = R ? x0 + SW - 20 : x0 + 20;
+    const chip = (text, bg, fg) => {
+      ctx.font = `700 14px ${BODY}`; const w = Math.ceil(ctx.measureText(text).width) + 16;
       const cx = R ? x - w : x;
-      rr(ctx, cx, 34, w, 28, 6); ctx.fillStyle = bg; ctx.fill();
-      ctx.fillStyle = fg; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, cx + w / 2, 49);
-      x = R ? cx - 10 : cx + w + 10;
+      rr(ctx, cx, SY + 13, w, 22, 4); ctx.fillStyle = bg; ctx.fill();
+      ctx.fillStyle = fg; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, cx + w / 2, SY + 24.5);
+      x = R ? cx - 8 : cx + w + 8;
     };
-    chip(t.tag, R ? RED : BLUE, '#ffffff', `700 16px ${BODY}`);
-    ctx.font = `600 16px ${BODY}`; ctx.fillStyle = R ? RED : BLUE; ctx.textBaseline = 'middle'; ctx.textAlign = R ? 'right' : 'left';
-    const label = R ? 'Red side' : 'Blue side';
-    ctx.fillText(label, x, 49);
-    x = R ? x - ctx.measureText(label).width - 12 : x + ctx.measureText(label).width + 12;
-    if (entry.winner === sd) chip('Winner', '#e9ecfb', '#0b1024', `700 15px ${BODY}`);
-    ctx.font = `800 48px ${DISP}`; ctx.fillStyle = '#e9ecfb'; ctx.textBaseline = 'alphabetic'; ctx.textAlign = R ? 'right' : 'left';
-    ctx.fillText(fitText(ctx, t.name, 430), R ? CARD_W - 48 : 48, 116);
+    chip(t.tag, '#ffffff', R ? RED : BLUE);
+    ctx.font = `700 13px ${BODY}`; ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.textAlign = R ? 'right' : 'left'; ctx.textBaseline = 'middle';
+    const label = R ? 'RED SIDE' : 'BLUE SIDE';
+    ctx.fillText(label, x, SY + 25);
+    x = R ? x - ctx.measureText(label).width - 10 : x + ctx.measureText(label).width + 10;
+    if (entry.winner === sd) chip('WON', CARD.brand, '#ffffff');
+    ctx.font = `800 30px ${DISP}`; ctx.fillStyle = '#ffffff'; ctx.textBaseline = 'alphabetic'; ctx.textAlign = R ? 'right' : 'left';
+    ctx.fillText(fitText(ctx, t.name, SW - 40), R ? x0 + SW - 20 : x0 + 20, SY + 58);
   }
-  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = '#e9ecfb'; ctx.font = `800 34px ${DISP}`;
-  ctx.fillText(entry.bestOf > 1 ? `Game ${entry.game}` : 'Draft', CARD_W / 2, 66);
-  ctx.fillStyle = '#8b93bd'; ctx.font = `500 16px ${BODY}`;
-  ctx.fillText(entry.bestOf > 1 ? `Best of ${entry.bestOf}` : 'Single game', CARD_W / 2, 92);
-  ctx.font = `500 14px ${BODY}`;
-  ctx.fillText((E.FORMATS[entry.formatId] || E.FORMATS.mpl).name + ' order', CARD_W / 2, 114);
 
-  // Bans: ban 1 sits at the outer edge on both sides
-  const BAN = 44, BGAP = 8, BY = 168;
-  ctx.font = `500 14px ${BODY}`; ctx.fillStyle = '#8b93bd'; ctx.textBaseline = 'alphabetic';
-  ctx.textAlign = 'left'; ctx.fillText('Bans', 48, BY - 10);
-  ctx.textAlign = 'right'; ctx.fillText('Bans', CARD_W - 48, BY - 10);
+  // Bans: round portraits with the no-entry badge; ban 1 at the outer edge on both sides
+  const BAN = 40, BGAP = 10, BY = 162;
   for (const sd of ['blue', 'red']) {
+    const R = sd === 'red';
+    ctx.font = `600 13px ${BODY}`; ctx.fillStyle = CARD.mute; ctx.textBaseline = 'middle'; ctx.textAlign = R ? 'right' : 'left';
+    ctx.fillText('BANS', R ? CARD_W - M : M, BY + BAN / 2);
     b[sd].bans.forEach((id, i) => {
-      const x = sd === 'blue' ? 48 + i * (BAN + BGAP) : CARD_W - 48 - BAN - i * (BAN + BGAP);
+      const x = R ? CARD_W - M - 48 - BAN - i * (BAN + BGAP) : M + 48 + i * (BAN + BGAP);
       const hero = id ? HERO_BY_ID[id] : null;
-      drawTile(ctx, hero, x, BY, BAN, true);
-      ctx.strokeStyle = '#28305a'; ctx.lineWidth = 1; rr(ctx, x + 0.5, BY + 0.5, BAN - 1, BAN - 1, 6); ctx.stroke();
-      if (hero) {
-        ctx.strokeStyle = '#ff5a6e'; ctx.lineWidth = 2.5; ctx.beginPath();
-        ctx.moveTo(x + 8, BY + 8); ctx.lineTo(x + BAN - 8, BY + BAN - 8); ctx.moveTo(x + BAN - 8, BY + 8); ctx.lineTo(x + 8, BY + BAN - 8); ctx.stroke();
-      } else if (id === null) {
-        ctx.fillStyle = '#8b93bd'; ctx.font = `600 18px ${BODY}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('–', x + BAN / 2, BY + BAN / 2);
-      }
+      drawTile(ctx, hero, x, BY, BAN, true, true);
+      ctx.beginPath(); ctx.arc(x + BAN / 2, BY + BAN / 2, BAN / 2 - 0.5, 0, Math.PI * 2); ctx.strokeStyle = CARD.line; ctx.lineWidth = 1; ctx.stroke();
+      if (hero) drawNoEntry(ctx, x + BAN - 5, BY + BAN - 5, 8);
+      else if (id === null) { ctx.fillStyle = CARD.mute; ctx.font = `600 18px ${BODY}`; ctx.textAlign = 'center'; ctx.fillText('–', x + BAN / 2, BY + BAN / 2); }
     });
   }
 
-  // Lane matchups: lane names down the centre spine, each hero facing its opponent
-  const TOP = 240, RH = 70, RG = 8, CX = CARD_W / 2, SPINE = 128, TILE = RH - 14;
+  // Lane matchups: lane names down the centre, each hero facing its opponent
+  const TOP = 222, RH = 70, RG = 8, SPINE = 116, TILE = RH - 14;
   E.LANE_ORDER.forEach((lane, i) => {
     const y = TOP + i * (RH + RG);
-    ctx.strokeStyle = '#28305a'; ctx.lineWidth = 1.5; ctx.beginPath();
-    ctx.moveTo(CX - SPINE / 2 - 18, y + RH / 2); ctx.lineTo(CX + SPINE / 2 + 18, y + RH / 2); ctx.stroke();
-    rr(ctx, CX - SPINE / 2, y + 14, SPINE, RH - 28, (RH - 28) / 2); ctx.fillStyle = '#1a2245'; ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#e9ecfb'; ctx.font = `700 21px ${DISP}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(lane, CX, y + RH / 2 + 1);
+    rr(ctx, CX - SPINE / 2, y + 16, SPINE, RH - 32, (RH - 32) / 2); ctx.fillStyle = CARD.pill; ctx.fill();
+    ctx.strokeStyle = CARD.line; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = CARD.ink; ctx.font = `700 20px ${DISP}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(lane.toUpperCase(), CX, y + RH / 2 + 1);
     for (const sd of ['blue', 'red']) {
       const R = sd === 'red';
-      const x0 = R ? CX + SPINE / 2 + 18 : 48, x1 = R ? CARD_W - 48 : CX - SPINE / 2 - 18;
-      rr(ctx, x0, y, x1 - x0, RH, 8); ctx.fillStyle = '#131a36'; ctx.fill();
-      ctx.fillStyle = R ? RED : BLUE; ctx.fillRect(R ? x1 - 4 : x0, y + 10, 4, RH - 20);
+      const x0 = R ? CX + SPINE / 2 + 12 : M, x1 = R ? CARD_W - M : CX - SPINE / 2 - 12;
+      rr(ctx, x0, y, x1 - x0, RH, 6); ctx.fillStyle = CARD.row; ctx.fill();
+      ctx.save(); rr(ctx, x0, y, x1 - x0, RH, 6); ctx.clip();
+      ctx.fillStyle = R ? RED : BLUE; ctx.fillRect(R ? x1 - 5 : x0, y, 5, RH); ctx.restore();
       const hero = HERO_BY_ID[b[sd].lanes[i]];
       const tx = R ? x0 + 8 : x1 - 8 - TILE;
       drawTile(ctx, hero, tx, y + 7, TILE, false);
-      const textX = R ? tx + TILE + 16 : tx - 16;
+      const textX = R ? tx + TILE + 14 : tx - 14;
       ctx.textAlign = R ? 'left' : 'right'; ctx.textBaseline = 'alphabetic';
-      ctx.fillStyle = hero ? '#e9ecfb' : '#8b93bd'; ctx.font = `700 27px ${DISP}`;
+      ctx.fillStyle = hero ? CARD.ink : CARD.mute; ctx.font = `800 27px ${DISP}`;
       ctx.fillText(hero ? fitText(ctx, hero.name, 300) : 'Open', textX, y + 36);
-      if (hero) { ctx.fillStyle = '#8b93bd'; ctx.font = `500 14px ${BODY}`; ctx.fillText(fitText(ctx, hero.roles.join(', '), 300), textX, y + 57); }
+      if (hero) { ctx.fillStyle = CARD.mute; ctx.font = `500 14px ${BODY}`; ctx.fillText(fitText(ctx, hero.roles.join(', '), 300), textX, y + 57); }
     }
   });
 
-  ctx.fillStyle = '#8b93bd'; ctx.font = `500 13px ${BODY}`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-  ctx.fillText('Unofficial fan-made tool. Not affiliated with Moonton.', CX, CARD_H - 18);
+  ctx.fillStyle = CARD.mute; ctx.font = `500 13px ${BODY}`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.fillText('Unofficial fan-made tool for the DLSU Green Aces. Not affiliated with Moonton.', CX, CARD_H - 14);
   return true;
 }
 
@@ -1995,12 +2050,12 @@ function CardImage({ entry }) {
     const draw = () => { const c = document.createElement('canvas'); if (alive && drawCard(c, entry)) setSrc(c.toDataURL('image/png')); };
     draw();
     const fontsReady = document.fonts && document.fonts.load
-      ? Promise.all([document.fonts.load(`800 40px "Saira Condensed"`), document.fonts.load('600 16px Saira')]).catch(() => {}) : null;
+      ? Promise.all([document.fonts.load(`800 40px "Sofia Sans Extra Condensed"`), document.fonts.load('600 16px "Sofia Sans"')]).catch(() => {}) : null;
     Promise.all([fontsReady, preloadCard(entry)]).then(draw, () => {});
     return () => { alive = false; };
   }, [key]);
   return (
-    <div className="rounded-lg border border-line overflow-hidden bg-ground" style={{ aspectRatio: '16 / 9' }}>
+    <div className="rounded-md border border-line overflow-hidden bg-ground" style={{ aspectRatio: '16 / 9' }}>
       {src ? <img src={src} alt={cardAlt(entry)} className="w-full h-full block" />
            : <div className="w-full h-full flex items-center justify-center text-mute text-sm p-4 text-center">{cardAlt(entry)}</div>}
     </div>
@@ -2046,7 +2101,7 @@ function SavePngButton({ entry }) {
   const go = async () => { setBusy(true); setMsg(''); const r = await savePng(entry); setBusy(false); setMsg(r.msg); };
   return (
     <div className="flex flex-col gap-1">
-      <button type="button" onClick={go} disabled={busy} className="h-11 px-5 rounded-lg bg-ink text-ground font-display text-lg font-bold disabled:opacity-50">
+      <button type="button" onClick={go} disabled={busy} className="h-11 px-5 rounded-md bg-accent text-on-accent font-display text-lg font-bold disabled:opacity-50 btn-ledge">
         {busy ? 'Saving…' : 'Save as PNG'}
       </button>
       {msg && <span role="status" className="text-xs text-mute max-w-[240px]">{msg}</span>}
@@ -2073,9 +2128,9 @@ function ShareBox({ entry }) {
   };
   return (
     <div className="flex flex-col gap-1 grow min-w-[220px]">
-      <button type="button" onClick={copy} className="h-11 px-5 rounded-lg bg-panel2 border border-line font-display text-lg font-bold self-start hover:border-mute">Copy share link</button>
+      <button type="button" onClick={copy} className="h-11 px-5 rounded-md btn-quiet btn-ledge font-display text-lg font-bold self-start">Copy share link</button>
       {msg && <span role="status" className="text-xs text-mute">{msg} The link rebuilds this draft. Notes stay on your device.</span>}
-      {url && <input readOnly value={url} onFocus={e => e.target.select()} aria-label="Share link" className="h-9 w-full rounded-md bg-ground border border-line px-2 text-xs text-mute outline-none focus:border-mute" />}
+      {url && <input readOnly value={url} onFocus={e => e.target.select()} aria-label="Share link" className="h-9 w-full rounded-md bg-panel border border-mute/60 px-2 text-xs text-mute outline-none focus:border-accent focus:ring-2 focus:ring-accent/25" />}
       {url && url.startsWith(ARTIFACT_URL) && <span className="text-[11px] text-mute">Others can open it once you share the artifact from claude.ai.</span>}
     </div>
   );
@@ -2087,7 +2142,7 @@ function NotesField({ value, onChange }) {
       <span className="font-display text-lg font-bold">Coach notes</span>
       <textarea value={value} maxLength={2000} rows={3} onChange={e => onChange(e.target.value)}
         placeholder="Win conditions, lane plans, what to ban next game…"
-        className="w-full rounded-lg bg-ground border border-line p-3 text-base text-ink placeholder:text-mute outline-none focus:border-mute resize-y" />
+        className="w-full rounded-md bg-panel border border-mute/60 p-3 text-base text-ink placeholder:text-mute outline-none focus:border-accent focus:ring-2 focus:ring-accent/25 resize-y" />
       <span className="text-xs text-mute">Saved on this device with the draft. Not included in the image or share links.</span>
     </label>
   );
@@ -2098,13 +2153,13 @@ function Modal({ title, onClose, wide, children }) {
   const ref = useRef(null);
   useEffect(() => { if (ref.current) ref.current.focus(); }, []);
   return (
-    <div className="fixed inset-0 z-50 bg-black/65 flex justify-center p-3 sm:p-6 overflow-y-auto" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
+    <div className="fixed inset-0 z-50 bg-[#13251b]/60 flex justify-center p-3 sm:p-6 overflow-y-auto" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
       <div role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={ref}
            onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }}
-           className={`w-full ${wide ? 'max-w-5xl' : 'max-w-2xl'} h-fit my-auto rounded-xl bg-panel border border-line p-4 sm:p-5 flex flex-col gap-4 outline-none`}>
+           className={`w-full ${wide ? 'max-w-5xl' : 'max-w-2xl'} h-fit my-auto rounded-md bg-panel border border-line p-4 sm:p-5 flex flex-col gap-4 outline-none`}>
         <div className="flex items-center justify-between gap-3">
           <h2 className="font-display text-2xl font-bold truncate">{title}</h2>
-          <button type="button" onClick={onClose} aria-label="Close" className="h-10 w-10 shrink-0 rounded-lg hover:bg-panel2 text-2xl leading-none">×</button>
+          <button type="button" onClick={onClose} aria-label="Close" className="h-10 w-10 shrink-0 rounded-md hover:bg-panel2 text-2xl leading-none">×</button>
         </div>
         {children}
       </div>
@@ -2129,7 +2184,7 @@ function CardModal({ entry, onNotes, onClose }) {
 // ---- Lane board: replaces the hero grid once the draft is complete ----
 function LaneChip({ team, i, heroId, held, onPress, onDragStart, onDrop, canDrop }) {
   const hero = HERO_BY_ID[heroId];
-  if (!hero) return <div className="h-16 rounded-lg border border-dashed border-line" />;
+  if (!hero) return <div className="h-16 rounded-md border border-dashed border-line" />;
   const red = team === 'red';
   const lane = E.LANE_ORDER[i];
   const fits = hero.lanes.includes(lane);
@@ -2139,12 +2194,12 @@ function LaneChip({ team, i, heroId, held, onPress, onDragStart, onDrop, canDrop
       onDragOver={e => { if (canDrop()) e.preventDefault(); }}
       onDrop={e => { e.preventDefault(); onDrop(); }}
       aria-label={`${hero.name}, ${lane}${held ? '. Selected: choose another hero on this team to swap lanes' : ''}`}
-      className={`h-16 px-2 rounded-lg bg-panel border flex items-center gap-3 cursor-grab active:cursor-grabbing transition-colors ${red ? 'flex-row-reverse text-right' : 'text-left'} ${held ? 'border-transparent' : 'border-line hover:border-mute'}`}
-      style={held ? { boxShadow: `0 0 0 2px ${TEAM[team].color}, 0 0 18px ${TEAM[team].soft}` } : null}>
+      className={`h-16 px-2 rounded-md bg-panel border flex items-center gap-3 cursor-grab active:cursor-grabbing transition-colors ${red ? 'flex-row-reverse text-right' : 'text-left'} ${held ? 'border-transparent' : 'border-line hover:border-mute'}`}
+      style={held ? { outline: `3px solid ${TEAM[team].ring}`, outlineOffset: 2 } : null}>
       <span className="w-12 h-12 rounded-md overflow-hidden shrink-0"><HeroArt hero={hero} size="sm" /></span>
       <span className="grow min-w-0">
         <span className="block font-display text-lg font-bold leading-tight truncate">{hero.name}</span>
-        <span className="block text-xs truncate" style={{ color: fits ? '#8b93bd' : '#f5c46b' }}>{fits ? hero.lanes.join(' / ') : `Usually ${hero.lanes.join(' / ') || 'flex'}`}</span>
+        <span className="block text-xs truncate" style={{ color: fits ? 'rgb(var(--mute))' : '#f5c46b' }}>{fits ? hero.lanes.join(' / ') : `Usually ${hero.lanes.join(' / ') || 'flex'}`}</span>
       </span>
     </button>
   );
@@ -2173,13 +2228,13 @@ function LaneBoard({ draft, dispatch }) {
       onDrop={() => { if (drag.current && drag.current.team === team) swap(team, drag.current.i, i); drag.current = null; }} />
   );
   return (
-    <section className="bg-panel/60 rounded-xl border border-line p-3 sm:p-4 flex flex-col gap-3" aria-label="Lane assignment">
+    <section className="bg-panel rounded-md p-3 sm:p-4 flex flex-col gap-3" aria-label="Lane assignment">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h2 className="font-display text-2xl font-bold leading-tight">Set the lanes</h2>
           <p className="text-mute text-sm">Drag a hero onto another lane, or tap two heroes on the same team to swap them.</p>
         </div>
-        <button type="button" onClick={auto} className="h-10 px-3 rounded-lg bg-panel border border-line text-sm font-semibold hover:border-mute">Auto-arrange by role</button>
+        <button type="button" onClick={auto} className="h-10 px-3 rounded-md btn-quiet btn-ledge text-sm font-semibold">Auto-arrange by role</button>
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-x-2 sm:gap-x-3 gap-y-2 items-center">
         <div className={`text-sm font-semibold ${TEAM.blue.text} truncate`}>{sides.blue.name}</div><div />
@@ -2187,7 +2242,7 @@ function LaneBoard({ draft, dispatch }) {
         {E.LANE_ORDER.map((lane, i) => (
           <React.Fragment key={lane}>
             {chip('blue', i)}
-            <div className="w-16 sm:w-24 h-9 rounded-full bg-panel2 border border-line flex items-center justify-center font-display text-base sm:text-lg font-bold">{lane}</div>
+            <div className="w-16 sm:w-24 h-9 rounded-full bg-panel2 border border-line flex items-center justify-center font-display text-base sm:text-lg font-bold uppercase tracking-wide">{lane}</div>
             {chip('red', i)}
           </React.Fragment>
         ))}
@@ -2210,7 +2265,7 @@ function HistoryPanel({ list, onView, onDuplicate, onDelete, onClose }) {
           {sorted.map(e => {
             const b = entryBoard(e);
             return (
-              <li key={e.id} className="rounded-lg bg-panel2 border border-line p-3 flex flex-col gap-2">
+              <li key={e.id} className="rounded-md bg-panel2 border border-line p-3 flex flex-col gap-2">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                   <div className="flex items-center gap-1.5 min-w-0">
                     <TeamTag team={e.teams.blue} side="blue" /><span className="text-mute text-sm">vs</span><TeamTag team={e.teams.red} side="red" />
@@ -2225,10 +2280,10 @@ function HistoryPanel({ list, onView, onDuplicate, onDelete, onClose }) {
                 </div>
                 {e.notes && <p className="text-xs text-mute truncate">“{e.notes}”</p>}
                 <div className="flex flex-wrap gap-2">
-                  <button type="button" onClick={() => onView(e.id)} className="h-9 px-3 rounded-md bg-ink text-ground text-sm font-semibold">View</button>
-                  <button type="button" onClick={() => onDuplicate(e.id)} className="h-9 px-3 rounded-md bg-panel border border-line text-sm font-semibold hover:border-mute">Duplicate</button>
+                  <button type="button" onClick={() => onView(e.id)} className="h-9 px-3 rounded-md bg-accent text-on-accent btn-ledge text-sm font-semibold">View</button>
+                  <button type="button" onClick={() => onDuplicate(e.id)} className="h-9 px-3 rounded-md btn-quiet btn-ledge text-sm font-semibold">Duplicate</button>
                   <button type="button" onClick={() => { if (armed === e.id) { setArmed(null); onDelete(e.id); } else setArmed(e.id); }}
-                    className={`h-9 px-3 rounded-md text-sm font-semibold border ${armed === e.id ? 'bg-red text-white border-red' : 'bg-panel border-line hover:border-mute'}`}>
+                    className={`h-9 px-3 rounded-md text-sm font-semibold border ${armed === e.id ? 'bg-red text-white border-red' : 'btn-quiet'} btn-ledge`}>
                     {armed === e.id ? 'Confirm delete' : 'Delete'}
                   </button>
                 </div>
@@ -2248,7 +2303,7 @@ function SharedView({ entry, saved, onSave, onClose }) {
       <section className="max-w-xl mx-auto w-full flex flex-col gap-3 py-10">
         <h1 className="font-display text-4xl font-extrabold">This share link doesn’t work</h1>
         <p className="text-mute">It may be cut off, or it was made by a different version of the simulator. Ask for the link again, or open the simulator.</p>
-        <button type="button" onClick={onClose} className="h-11 px-5 rounded-lg bg-ink text-ground font-display text-lg font-bold self-start">Open the simulator</button>
+        <button type="button" onClick={onClose} className="h-11 px-5 rounded-md bg-accent text-on-accent font-display text-lg font-bold self-start btn-ledge">Open the simulator</button>
       </section>
     );
   }
@@ -2261,10 +2316,10 @@ function SharedView({ entry, saved, onSave, onClose }) {
       <CardImage entry={entry} />
       <div className="flex flex-wrap gap-3 items-start">
         <SavePngButton entry={entry} />
-        <button type="button" onClick={onSave} disabled={saved} className="h-11 px-5 rounded-lg bg-panel2 border border-line font-display text-lg font-bold disabled:opacity-60">
+        <button type="button" onClick={onSave} disabled={saved} className="h-11 px-5 rounded-md btn-quiet btn-ledge font-display text-lg font-bold disabled:opacity-60">
           {saved ? 'Saved to history' : 'Save to my history'}
         </button>
-        <button type="button" onClick={onClose} className="h-11 px-5 rounded-lg bg-panel2 border border-line font-display text-lg font-bold">Open the simulator</button>
+        <button type="button" onClick={onClose} className="h-11 px-5 rounded-md btn-quiet btn-ledge font-display text-lg font-bold">Open the simulator</button>
       </div>
     </section>
   );
@@ -2382,8 +2437,10 @@ function App() {
   } else {
     const board = E.getBoard(draft);
     const done = E.isFinished(draft);
+    const pickNo = Object.fromEntries(draft.steps.filter(st => st.action === 'pick').map((st, i) => [st.index, i + 1]));
     body = (
       <>
+        <div className="theme-board">
         <TopBar draft={draft} series={series} />
         <div className="grid grid-cols-2 lg:grid-cols-[1fr_auto_1fr] gap-3 items-center">
           <BanRow team="blue" slots={board.blue.bans} />
@@ -2391,24 +2448,25 @@ function App() {
           <BanRow team="red" slots={board.red.bans} />
         </div>
         <main className="grid gap-3 lg:grid-cols-[230px_minmax(0,1fr)_230px] items-start">
-          <div className="order-1"><PickColumn team="blue" slots={board.blue.picks} /></div>
+          <div className="order-1"><PickColumn team="blue" slots={board.blue.picks} pickNo={pickNo} /></div>
           <div className="order-3 lg:order-2 flex flex-col gap-2">
             {done ? <LaneBoard draft={draft} dispatch={draftDispatch} /> : <HeroGrid draft={draft} dispatch={draftDispatch} teams={series.teams} />}
             <TimeoutNotice draft={draft} />
             <LockBar draft={draft} dispatch={draftDispatch} gameNumber={game.number} onWinner={id => dispatch({ type: 'RECORD_WINNER', winner: id })} />
             {done && liveEntry && (
-              <section className="rounded-xl bg-panel border border-line p-4 flex flex-col gap-4">
+              <section className="rounded-md bg-panel border border-line p-4 flex flex-col gap-4">
                 <NotesField value={draft.notes} onChange={notes => draftDispatch({ type: 'SET_NOTES', notes })} />
                 <div className="flex flex-wrap gap-3 items-start">
-                  <button type="button" onClick={() => openModal({ kind: 'card', live: true })} className="h-11 px-5 rounded-lg bg-ink text-ground font-display text-lg font-bold">Summary card and PNG</button>
+                  <button type="button" onClick={() => openModal({ kind: 'card', live: true })} className="h-11 px-5 rounded-md bg-accent text-on-accent btn-ledge font-display text-lg font-bold">Summary card and PNG</button>
                   <ShareBox entry={liveEntry} />
                 </div>
               </section>
             )}
             {!done && <ShortcutHelp />}
           </div>
-          <div className="order-2 lg:order-3"><PickColumn team="red" slots={board.red.picks} /></div>
+          <div className="order-2 lg:order-3"><PickColumn team="red" slots={board.red.picks} pickNo={pickNo} /></div>
         </main>
+        </div>
         {modal && modal.kind === 'settings' && (
           <SettingsDialog settings={draft.settings}
             onChange={patch => draftDispatch({ type: 'SET_SETTINGS', settings: patch })}
@@ -2420,15 +2478,23 @@ function App() {
 
   return (
     <SidesContext.Provider value={sides || DEFAULT_SIDES}>
-      <div className="max-w-[1440px] mx-auto p-3 sm:p-4 flex flex-col gap-3 min-h-screen">
-        <div className="flex items-center justify-between gap-3">
-          <span className="flex items-center gap-2.5 font-display text-lg font-bold tracking-wide text-ink/90"><span className="brand-mark" aria-hidden="true" />MLBB Draft Simulator</span>
-          <button type="button" onClick={() => openModal({ kind: 'history' })} className="h-9 px-3 rounded-lg bg-panel border border-line text-sm font-semibold hover:border-mute">
-            Draft history{history.length ? ` (${history.length})` : ''}
-          </button>
+      <div className="min-h-screen flex flex-col">
+        <header className="brand-band">
+          <div className="max-w-[1440px] mx-auto px-3 sm:px-4 h-14 flex items-center justify-between gap-3">
+            <span className="flex items-center gap-2.5 min-w-0">
+              <svg className="brand-mark" viewBox="120 84 222 279" aria-hidden="true"><path fill="#f1f4f2" d="M120 84 342 223.5H266L156 154zM141 223.5l28-10 5-23.5 55 33.5z" /><path fill="#b9bcbb" d="M120 363 342 223.5H266L156 293zM141 223.5l28 10 5 23.5 55-33.5z" /></svg>
+              <span className="font-display text-xl font-extrabold tracking-wide uppercase whitespace-nowrap">DLSU Green Aces</span>
+              <span className="hidden sm:inline text-sm font-semibold text-white/75 whitespace-nowrap">Draft Simulator</span>
+            </span>
+            <button type="button" onClick={() => openModal({ kind: 'history' })} className="h-9 px-2 rounded-md text-sm font-semibold underline underline-offset-4 decoration-white/60 hover:bg-white/10 whitespace-nowrap">
+              Draft history{history.length ? ` (${history.length})` : ''}
+            </button>
+          </div>
+        </header>
+        <div className="w-full max-w-[1440px] mx-auto p-3 sm:p-4 flex flex-col gap-3 flex-1">
+          {body}
+          <footer className="mt-auto text-center text-xs text-mute py-3">Unofficial fan-made tool for the DLSU Green Aces. Not affiliated with Moonton.</footer>
         </div>
-        {body}
-        <footer className="mt-auto text-center text-xs text-mute py-3">Unofficial fan-made tool. Not affiliated with Moonton.</footer>
       </div>
       {modal && modal.kind === 'history' && (
         <HistoryPanel list={history} onClose={closeModal}

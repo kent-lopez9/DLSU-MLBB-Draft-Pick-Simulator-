@@ -1,6 +1,6 @@
-# MLBB Draft Simulator
+# DLSU Green Aces Draft Simulator
 
-A Mobile Legends: Bang Bang tournament draft simulator for coaches, analysts and players. It follows the MPL ban and pick order and runs fully offline once loaded.
+A Mobile Legends: Bang Bang tournament draft simulator for the DLSU Green Aces: coaches, analysts and players. It follows the MPL ban and pick order and runs fully offline once loaded.
 
 **Live site:** https://draftsim-five.vercel.app
 
@@ -23,8 +23,9 @@ A Mobile Legends: Bang Bang tournament draft simulator for coaches, analysts and
 | Path | What it is |
 |---|---|
 | `index.html` | The source: one file, loads React and Tailwind from a CDN. Used for the Claude artifact preview. |
-| `heroes/` | Hero portraits (128 px WebP), already embedded in `index.html`. Replace one there to change it. |
+| `heroes/` | Hero portraits (128 px WebP, 134 heroes up to Dori), already embedded in `index.html`. Replace one there to change it. |
 | `build/` | Build script, service worker, manifest and icons for the offline version |
+| `notes/` | Working notes, such as the redesign plan. Not published. |
 | `docs/` | The built offline site. GitHub Pages serves it (Settings → Pages → Deploy from a branch → `main` / `/docs`) |
 
 ## Build it yourself

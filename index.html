@@ -13,7 +13,7 @@
     theme: { extend: {
       fontFamily: { display: ['"Sofia Sans Extra Condensed"', '"Sofia Sans"', 'system-ui', 'sans-serif'], body: ['"Sofia Sans"', 'system-ui', 'sans-serif'] },
       colors: {
-        // Themed: light Green Aces values on the page, dark values inside .theme-board (see the style block below)
+        // Colour tokens: CSS variables set in :root in the style block below
         ground: 'rgb(var(--ground) / <alpha-value>)', panel: 'rgb(var(--panel) / <alpha-value>)', panel2: 'rgb(var(--panel2) / <alpha-value>)',
         line: 'rgb(var(--line) / <alpha-value>)', ink: 'rgb(var(--ink) / <alpha-value>)', mute: 'rgb(var(--mute) / <alpha-value>)',
         blue: 'rgb(var(--blue) / <alpha-value>)', red: 'rgb(var(--red) / <alpha-value>)',
@@ -31,31 +31,23 @@
    IDEA   a light green team-brand shell around a dark draft board
    COLOUR ground #e8eeea, ink #13251b, brand green #05552e; blue #1d5fc4 and red #c42f47 only for sides
    TYPE   Sofia Sans Extra Condensed for headings and scoreboard numbers, Sofia Sans for everything else
-   Colour tokens are RGB triplets so Tailwind's /opacity works. .theme-board swaps them for the dark board. */
+   Colour tokens are RGB triplets so Tailwind's /opacity works. */
 :root {
   color-scheme: light;
   --ground: 232 238 234; --panel: 251 253 252; --panel2: 241 245 242; --line: 199 211 204;
   --ink: 19 37 27; --mute: 80 100 90; --blue: 29 95 196; --red: 196 47 71;
-  /* accent: selected chips and primary buttons. Brand green here, white on the board */
+  /* accent: selected chips and primary buttons */
   --accent: 5 85 46; --on-accent: 255 255 255; --accent-ledge: 3 64 31; --accent-text: 5 85 46; --quiet-line: 143 165 152;
   --brand: #05552e; --brand-dark: #03401f;
 }
-.theme-board {
-  color-scheme: dark;
-  --ground: 14 26 58; --panel: 21 36 74; --panel2: 28 46 90; --line: 48 66 110;
-  --ink: 238 242 251; --mute: 160 172 204; --blue: 96 150 255; --red: 255 99 122;
-  --accent: 238 242 251; --on-accent: 14 26 58; --accent-ledge: 150 162 196; --accent-text: 238 242 251; --quiet-line: 62 82 130;
-  background: rgb(var(--ground)); color: rgb(var(--ink));
-  border-radius: 6px; padding: 8px; display: flex; flex-direction: column; gap: 10px;
-  box-shadow: 0 3px 0 #08112a;
-}
+/* The draft desk: same light Green Aces look as the rest of the page */
+.theme-board { display: flex; flex-direction: column; gap: 10px; }
 html { background: rgb(var(--ground)); }
 body { background: rgb(var(--ground)); font-family: "Sofia Sans", system-ui, sans-serif; font-size: 16px; color: rgb(var(--ink)); overflow-x: clip; }
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
 #root { position: relative; }
 :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
-.theme-board :focus-visible { outline-color: #ffffff; }
-@media (min-width: 640px) { .theme-board { padding: 12px; gap: 12px; } }
+@media (min-width: 640px) { .theme-board { gap: 12px; } }
 kbd { font-family: "Sofia Sans", system-ui, sans-serif; }
 .scrollbar::-webkit-scrollbar { width: 8px; } .scrollbar::-webkit-scrollbar-thumb { background: rgb(var(--line)); border-radius: 8px; }
 
@@ -70,7 +62,6 @@ kbd { font-family: "Sofia Sans", system-ui, sans-serif; }
 .pill-link { background: #dcebe2; color: var(--brand); box-shadow: inset 0 -2px 0 #b3d1bf; border-radius: 6px; }
 .card { background: rgb(var(--panel)); border: 1px solid rgb(var(--line)); border-radius: 6px; }
 .notice { background: #fbeec8; color: #13251b; box-shadow: inset 4px 0 0 #8a6100; }
-.theme-board .notice { background: rgba(251,238,200,.12); color: #f3e6bf; box-shadow: inset 4px 0 0 #d6a72c; }
 .brand-mark { display: inline-block; height: 28px; width: auto; flex-shrink: 0; }
 
 /* Panels: flat, no light catch */
@@ -83,9 +74,9 @@ kbd { font-family: "Sofia Sans", system-ui, sans-serif; }
 .timer-low { animation: timer-low 1s ease-in-out infinite; }
 .hero-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; }
 /* Team headers: a solid band in the side colour, dimmed when it's not that side's turn */
-.team-banner { position: relative; overflow: hidden; border-radius: 6px; isolation: isolate; background: rgb(var(--panel)); color: #fff; }
+.team-banner { position: relative; overflow: hidden; border-radius: 6px; isolation: isolate; background: #13251b; color: #fff; box-shadow: 0 3px 0 rgb(0 0 0 / .18); }
 .team-banner-blue { --side: #1d5fc4; } .team-banner-red { --side: #c42f47; }
-.team-banner::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--side); opacity: .45; transition: opacity .2s; }
+.team-banner::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--side); opacity: .62; transition: opacity .2s; }
 .team-banner::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: #fff; opacity: 0; transition: opacity .2s; }
 .team-banner.is-active::before { opacity: 1; }
 .team-banner.is-active::after { opacity: 1; }
@@ -99,13 +90,13 @@ kbd { font-family: "Sofia Sans", system-ui, sans-serif; }
 .ban-chip .no-entry { position: absolute; right: -3px; bottom: -3px; }
 .no-entry { display: block; pointer-events: none; }
 /* Picks: flat rows with an edge in the side colour and the pick's number in the draft */
-.pick-row { position: relative; overflow: hidden; border-radius: 6px; background: rgb(var(--panel)); }
+.pick-row { position: relative; overflow: hidden; border-radius: 6px; background: rgb(var(--panel)); box-shadow: inset 0 0 0 1px rgb(var(--line)); }
 .pick-row::before { content: ''; position: absolute; top: 0; bottom: 0; width: 4px; background: var(--team); opacity: .35; z-index: 1; }
 .pick-row-blue::before { left: 0; } .pick-row-red::before { right: 0; }
 .pick-row.is-filled::before, .pick-row.slot-active::before { opacity: 1; }
 .pick-row:not(.is-filled) { background: rgb(var(--panel)) repeating-linear-gradient(135deg, rgb(var(--ink) / .025) 0 6px, transparent 6px 12px); }
-.pick-row-blue.is-filled { background: linear-gradient(90deg, rgba(29,95,196,.28), rgb(var(--panel)) 70%); }
-.pick-row-red.is-filled  { background: linear-gradient(270deg, rgba(196,47,71,.28), rgb(var(--panel)) 70%); }
+.pick-row-blue.is-filled { background: linear-gradient(90deg, rgba(29,95,196,.16), rgb(var(--panel)) 70%); }
+.pick-row-red.is-filled  { background: linear-gradient(270deg, rgba(196,47,71,.16), rgb(var(--panel)) 70%); }
 .pick-no { position: absolute; top: 6px; z-index: 2; width: 22px; height: 22px; border-radius: 9999px; display: flex; align-items: center; justify-content: center;
   background: rgb(0 0 0 / .65); color: #fff; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .hero-tile { transition: transform .12s ease, border-color .12s ease; }
@@ -742,12 +733,16 @@ for (const h of HEROES) if (HERO_IMAGES[h.id]) h.image = HERO_IMAGES[h.id];
   const SIDE_CHOICE = { loser: 'Loser chooses', winner: 'Winner chooses' };
   const DEFAULT_TEAMS = {
     A: { name: 'DLSU Green Aces', tag: 'DLSU', color: '#08793f' },
-    B: { name: 'Opponent', tag: 'OPP', color: '#465068' },
+    B: { name: '', tag: '', color: '#465068' },        // the opponent is typed in at setup
   };
+  // Old built-in names saved by earlier versions: cleared when a saved setup screen is loaded (see hydrate)
+  const LEGACY_DEFAULTS = { 'Team Alpha': 'ALP', 'Team Bravo': 'BRV', 'Opponent': 'OPP' };
   const other = t => (t === 'A' ? 'B' : 'A');
 
-  function normTeam(raw, fallback) {
-    const t = raw && typeof raw === 'object' ? raw : {};
+  function normTeam(raw, fallback, dropLegacy) {
+    let t = raw && typeof raw === 'object' ? raw : {};
+    const legacyTag = !dropLegacy ? null : LEGACY_DEFAULTS[String(t.name || '').trim()];
+    if (legacyTag && (!t.tag || t.tag === legacyTag)) t = { color: t.color };
     const name = String(t.name || '').trim().slice(0, 32) || fallback.name;
     const typed = String(t.tag || '').trim().toUpperCase().replace(/\s+/g, '').slice(0, 5);
     const fromName = name !== fallback.name ? name.replace(/[^A-Za-z0-9]/g, '').slice(0, 3).toUpperCase() : '';
@@ -762,7 +757,7 @@ for (const h of HEROES) if (HERO_IMAGES[h.id]) h.image = HERO_IMAGES[h.id];
     return {
       id: typeof cfg.id === 'string' && cfg.id ? cfg.id.slice(0, 40) : 'local',   // names this series' history entries
       phase: 'setup',                                         // setup | draft | side | summary
-      teams: { A: normTeam(cfg.teams && cfg.teams.A, DEFAULT_TEAMS.A), B: normTeam(cfg.teams && cfg.teams.B, DEFAULT_TEAMS.B) },
+      teams: { A: normTeam(cfg.teams && cfg.teams.A, DEFAULT_TEAMS.A, cfg.dropLegacy), B: normTeam(cfg.teams && cfg.teams.B, DEFAULT_TEAMS.B, cfg.dropLegacy) },
       bestOf,
       fearless: bestOf > 1 && FEARLESS[cfg.fearless] ? cfg.fearless : 'off',
       sideChoice: SIDE_CHOICE[cfg.sideChoice] ? cfg.sideChoice : 'loser',
@@ -867,8 +862,8 @@ for (const h of HEROES) if (HERO_IMAGES[h.id]) h.image = HERO_IMAGES[h.id];
   function hydrate(raw, pool) {
     try {
       if (!raw || typeof raw !== 'object' || !Array.isArray(raw.games) || !raw.teams) return null;
-      const base = createSeries({ ...raw, pool });
       const phase = ['setup', 'draft', 'side', 'summary'].includes(raw.phase) ? raw.phase : 'setup';
+      const base = createSeries({ ...raw, pool, dropLegacy: phase === 'setup' });   // old default names are cleared only on a saved setup screen; a series in progress keeps them
       const games = raw.games.map((rg, i) => {
         const d = rg.draft;
         if (!d || !Array.isArray(d.steps) || !Array.isArray(d.history) || typeof d.cursor !== 'number') throw new Error('bad draft');
@@ -1094,7 +1089,7 @@ function HeroArt({ hero, size = 'md', dim = false }) {
   if (src) return <img src={src} alt="" className={`w-full h-full object-cover ${dim ? 'grayscale opacity-40' : ''}`} />;
   return (
     <div className={`w-full h-full flex items-center justify-center font-display ${fs} ${dim ? 'grayscale opacity-40' : ''}`}
-         style={{ background: `radial-gradient(120% 90% at 30% 15%, ${c}ee, ${c}66 55%, #0e1a3a 100%)`, color: '#ffffffe6', fontWeight: 800, letterSpacing: '0.02em' }}>
+         style={{ background: `radial-gradient(120% 90% at 30% 15%, ${c}ee, ${c}66 55%, #13251b 100%)`, color: '#ffffffe6', fontWeight: 800, letterSpacing: '0.02em' }}>
       {initials(hero.name)}
     </div>
   );
@@ -1674,7 +1669,7 @@ function SetupScreen({ series, onStart, onCancel }) {
               <TeamTag team={preview(id)} />
             </div>
             <label className="flex flex-col gap-1 text-sm font-semibold">Team name
-              <input value={teams[id].name} maxLength={32} required onChange={e => setTeam(id, { name: e.target.value })} className={INPUT} />
+              <input value={teams[id].name} maxLength={32} required placeholder="Enter name" onChange={e => setTeam(id, { name: e.target.value })} className={INPUT} />
             </label>
             <label className="flex flex-col gap-1 text-sm font-semibold">Tag, up to 5 letters
               <input value={teams[id].tag} maxLength={5} placeholder="Auto" onChange={e => setTeam(id, { tag: e.target.value.toUpperCase().replace(/\s/g, '') })} className={`${INPUT} w-32 uppercase`} />
@@ -1914,8 +1909,8 @@ function preloadCard(entry) {
   const ids = [...b.blue.bans, ...b.red.bans, ...b.blue.lanes, ...b.red.lanes].filter(Boolean);
   return Promise.all(ids.map(id => { const im = heroImg(HERO_BY_ID[id]); return im && im.decode ? im.decode().catch(() => {}) : null; }));
 }
-// Card colours: the dark board's palette, plus the Green Aces brand band on top
-const CARD = { navy: '#0e1a3a', row: '#15244a', pill: '#1c2e5a', line: '#30426e', ink: '#eef2fb', mute: '#a0accc', brand: '#05552e' };
+// Card colours: the light Green Aces palette, with the brand band on top (CARD.navy is the card ground)
+const CARD = { navy: '#e8eeea', row: '#ffffff', pill: '#f1f5f2', line: '#c7d3cc', ink: '#13251b', mute: '#50645a', brand: '#05552e' };
 function drawTile(ctx, hero, x, y, size, dim, round = false) {
   ctx.save();
   if (round) { ctx.beginPath(); ctx.arc(x + size / 2, y + size / 2, size / 2, 0, Math.PI * 2); } else rr(ctx, x, y, size, size, Math.round(size * 0.1));
@@ -1933,7 +1928,7 @@ function drawTile(ctx, hero, x, y, size, dim, round = false) {
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(initials(hero.name), x + size / 2, y + size / 2 + 1);
   }
-  if (hero && dim) { ctx.fillStyle = 'rgba(14,26,58,0.55)'; ctx.fillRect(x, y, size, size); }
+  if (hero && dim) { ctx.fillStyle = 'rgba(232,238,234,0.5)'; ctx.fillRect(x, y, size, size); }
   ctx.restore();
 }
 // Red "no entry" badge, same as on screen
@@ -2022,7 +2017,7 @@ function drawCard(canvas, entry, scale = 2) {
     for (const sd of ['blue', 'red']) {
       const R = sd === 'red';
       const x0 = R ? CX + SPINE / 2 + 12 : M, x1 = R ? CARD_W - M : CX - SPINE / 2 - 12;
-      rr(ctx, x0, y, x1 - x0, RH, 6); ctx.fillStyle = CARD.row; ctx.fill();
+      rr(ctx, x0, y, x1 - x0, RH, 6); ctx.fillStyle = CARD.row; ctx.fill(); ctx.strokeStyle = CARD.line; ctx.lineWidth = 1; ctx.stroke();
       ctx.save(); rr(ctx, x0, y, x1 - x0, RH, 6); ctx.clip();
       ctx.fillStyle = R ? RED : BLUE; ctx.fillRect(R ? x1 - 5 : x0, y, 5, RH); ctx.restore();
       const hero = HERO_BY_ID[b[sd].lanes[i]];
@@ -2199,7 +2194,7 @@ function LaneChip({ team, i, heroId, held, onPress, onDragStart, onDrop, canDrop
       <span className="w-12 h-12 rounded-md overflow-hidden shrink-0"><HeroArt hero={hero} size="sm" /></span>
       <span className="grow min-w-0">
         <span className="block font-display text-lg font-bold leading-tight truncate">{hero.name}</span>
-        <span className="block text-xs truncate" style={{ color: fits ? 'rgb(var(--mute))' : '#f5c46b' }}>{fits ? hero.lanes.join(' / ') : `Usually ${hero.lanes.join(' / ') || 'flex'}`}</span>
+        <span className="block text-xs truncate" style={{ color: fits ? 'rgb(var(--mute))' : '#8a6100' }}>{fits ? hero.lanes.join(' / ') : `Usually ${hero.lanes.join(' / ') || 'flex'}`}</span>
       </span>
     </button>
   );

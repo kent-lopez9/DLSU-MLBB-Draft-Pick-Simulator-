@@ -126,3 +126,12 @@ Each one ends with the page loading in the browser with no console errors.
   Built site checked with the server stopped: it loads from the service worker.
 - Build trap found: `build.mjs` takes the CSS from the first `<style>` text in
   `index.html`, so that text must not appear anywhere earlier (even in a comment).
+
+## Follow-up (20 Dec 2026)
+
+- User asked for the draft board to use the outside design too: the board and the
+  summary card are now light. Dark overrides on `.theme-board` were removed.
+- Setup defaults to "DLSU Green Aces" vs an empty name field ("Enter name").
+  Old default names (Team Alpha, Team Bravo, Opponent) saved on a setup screen are
+  cleared on load; a series already in progress keeps its names.
+- Hirara's lane set to Jungle.

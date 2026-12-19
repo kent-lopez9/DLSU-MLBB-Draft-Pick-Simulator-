@@ -1,11 +1,13 @@
 // Service worker for the MLBB Draft Simulator: keeps the app usable offline.
 // Pages: network first (so updates arrive when online), cached copy when offline.
 // Everything else: cache first. The build fills in VERSION and FILES.
+// Both the page fetch and the install skip the browser's HTTP cache, so a host that lets
+// browsers keep files for a while (GitHub Pages: 10 minutes) can't hand back an old copy.
 const CACHE = 'mlbb-draft-__VERSION__';
 const FILES = __FILES__;
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', event => {
@@ -21,7 +23,7 @@ self.addEventListener('fetch', event => {
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
   if (req.mode === 'navigate') {
     event.respondWith(
-      fetch(req)
+      fetch(req, { cache: 'no-cache' })
         .then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); return res; })
         .catch(() => caches.match('./index.html', { ignoreSearch: true }))
     );

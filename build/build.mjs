@@ -69,6 +69,7 @@ const page = `<!DOCTYPE html>
 <meta name="description" content="Practice Mobile Legends: Bang Bang tournament drafts: MPL ban and pick order, timer, Bo1 to Bo7 series with fearless draft, lanes, summary cards and share links. Works offline.">
 <meta name="theme-color" content="#05552e">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -94,8 +95,9 @@ for (const f of fs.readdirSync(path.join(HERE, 'icons'))) fs.copyFileSync(path.j
 fs.copyFileSync(path.join(HERE, 'manifest.webmanifest'), path.join(OUT, 'manifest.webmanifest'));
 const icons = fs.readdirSync(path.join(OUT, 'icons')).map(f => `./icons/${f}`);
 const files = ['./', './index.html', './manifest.webmanifest', ...icons];
-const version = crypto.createHash('sha256').update(page).update(files.join()).digest('hex').slice(0, 12);
-const sw = fs.readFileSync(path.join(HERE, 'sw.template.js'), 'utf8')
+const swTemplate = fs.readFileSync(path.join(HERE, 'sw.template.js'), 'utf8');
+const version = crypto.createHash('sha256').update(page).update(files.join()).update(swTemplate).digest('hex').slice(0, 12);
+const sw = swTemplate
   .replace('__VERSION__', version).replace('__FILES__', JSON.stringify(files));
 fs.writeFileSync(path.join(OUT, 'sw.js'), sw);
 fs.writeFileSync(path.join(OUT, '.nojekyll'), '');

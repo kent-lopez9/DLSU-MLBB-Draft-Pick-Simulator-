@@ -83,6 +83,7 @@ kbd { font-family: "Sofia Sans", system-ui, sans-serif; }
 /* Broadcast strip (draft board): ban tiles + team plate on top, five tall pick cards per side, dark centre panel */
 .bc { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 1024px) { .bc { grid-template-columns: minmax(0, 1fr) 176px minmax(0, 1fr); align-items: stretch; } }
+@media (min-width: 640px) and (max-width: 1023px) { .bc { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bc-center { grid-column: 1 / -1; order: 3; } }
 .bc-side { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .bc-ban { position: relative; overflow: hidden; width: clamp(26px, 3vw, 46px); aspect-ratio: 4 / 5; border-radius: 3px; background: rgb(var(--panel2)); box-shadow: inset 0 0 0 1px rgb(var(--line)); }
 .bc-ban.is-banned::after { content: ''; position: absolute; left: -20%; top: 50%; width: 140%; height: 3px; background: #e0334f; transform: rotate(-52deg); box-shadow: 0 0 0 1px rgb(255 255 255 / .6); }
@@ -92,11 +93,11 @@ kbd { font-family: "Sofia Sans", system-ui, sans-serif; }
 .bc-pip { width: 9px; height: 9px; transform: rotate(45deg); border: 1.5px solid rgb(var(--mute) / .6); }
 .bc-pip.is-won { background: var(--team); border-color: var(--team); }
 .bc-picks { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
-.bc-card { position: relative; overflow: hidden; aspect-ratio: 3 / 4; border-radius: 4px; border-bottom: 0;
+.bc-card { position: relative; overflow: hidden; aspect-ratio: 5 / 8; border-radius: 4px;
   background: rgb(var(--panel)) repeating-linear-gradient(135deg, rgb(var(--ink) / .03) 0 6px, transparent 6px 12px);
   box-shadow: inset 0 0 0 1px rgb(var(--line)); }
 .bc-card.is-filled { background: #13251b; box-shadow: none; }
-.bc-card img { object-position: center 20%; }
+.bc-card img { object-position: center 15%; }
 .bc-name { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 4px 4px 5px; text-align: center; color: #fff; background: var(--team);
   font-family: "Sofia Sans", system-ui, sans-serif; font-weight: 800; font-size: clamp(10px, .95vw, 14px); line-height: 1.1; text-transform: uppercase; letter-spacing: .03em; }
 .bc-card:not(.is-filled):not(.slot-active) .bc-name { background: rgb(var(--mute) / .35); }
@@ -1101,31 +1102,6 @@ function HeroArt({ hero, size = 'md', dim = false }) {
   );
 }
 
-// ---- Draft order rail: one mark per step in the format ----------------
-function OrderRail({ draft, compact = false }) {
-  const steps = draft.steps.filter(E.isDraftStep);
-  return (
-    <ol className={`flex items-end justify-center ${compact ? 'gap-[2px]' : 'gap-[3px] sm:gap-1'}`} aria-label="Draft order">
-      {steps.map(st => {
-        const done = st.index < draft.cursor, cur = st.index === draft.cursor;
-        const c = TEAM[st.team].color;
-        const isBan = st.action === 'ban';
-        return (
-          <li key={st.index} title={`Step ${st.index + 1}: ${TEAM[st.team].name} ${st.label.toLowerCase()}`}
-              className="flex flex-col items-center gap-1">
-            <span className="block rounded-sm" style={{
-              width: compact ? 5 : 'clamp(8px, 1.6vw, 18px)', height: isBan ? (compact ? 6 : 8) : (compact ? 12 : 16),
-              background: isBan ? 'transparent' : c, border: `2px solid ${c}`,
-              opacity: done ? 0.3 : 1, transform: cur ? 'translateY(-3px)' : 'none',
-              outline: cur ? '2px solid rgb(var(--ink))' : 'none', outlineOffset: 1 }} />
-            <span className={`block w-1 h-1 rounded-full ${cur ? 'bg-ink' : 'bg-transparent'}`} />
-          </li>
-        );
-      })}
-    </ol>
-  );
-}
-
 // Red "no entry" badge on a banned hero, as on the Green Aces draft card
 function NoEntry({ size = 16 }) {
   return (
@@ -1262,7 +1238,6 @@ function BcCenter({ draft, series }) {
       <div className="text-[11px] text-white/80 text-center leading-tight">
         {done ? 'All picks locked in' : `${timerOn ? `Step ${n} of ${total}: ` : ''}${sides[active].tag} ${step.label.toLowerCase()}`}
       </div>
-      <OrderRail draft={draft} compact />
       </div>
     </div>
   );
@@ -1275,7 +1250,7 @@ function BroadcastBoard({ draft, series, board, pickNo }) {
         ? <BcCenter key="c" draft={draft} series={series} />
         : (
           <div key={part} className={`bc-side bc-side-${part}`}>
-            <div className={`flex flex-col gap-1.5 sm:items-stretch ${part === 'red' ? 'items-end sm:flex-row-reverse' : 'items-start sm:flex-row'}`}>
+            <div className={`flex flex-col gap-1.5 lg:items-stretch ${part === 'red' ? 'items-end lg:flex-row-reverse' : 'items-start lg:flex-row'}`}>
               <BcBans team={part} slots={board[part].bans} />
               <div className="flex-1 min-w-0 w-full"><BcPlate team={part} series={series} draft={draft} /></div>
             </div>

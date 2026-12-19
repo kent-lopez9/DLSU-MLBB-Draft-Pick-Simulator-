@@ -1,7 +1,7 @@
 // Service worker for the MLBB Draft Simulator: keeps the app usable offline.
 // Pages: network first (so updates arrive when online), cached copy when offline.
 // Everything else: cache first. The build fills in VERSION and FILES.
-const CACHE = 'mlbb-draft-71ce055ca662';
+const CACHE = 'mlbb-draft-8343d379edef';
 const FILES = ["./","./index.html","./manifest.webmanifest","./icons/apple-touch-icon.png","./icons/icon-192.png","./icons/icon-512.png","./icons/maskable-512.png"];
 
 self.addEventListener('install', event => {

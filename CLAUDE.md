@@ -45,8 +45,10 @@ Runs fully offline once loaded. Live site: GitHub Pages from `docs/`.
 ## Design (see notes/plan.md for the full token table)
 - Light green chrome: ground `#e8eeea`, ink `#13251b`, brand green `#05552e`,
   white cards, 6px radius, solid "ledge" shadow under buttons.
-- The draft board uses the same light look (decided 20 Dec 2026); team bands are solid
-  side colours over dark ink so white text stays readable. The summary card is light too.
+- The draft board is a broadcast-style strip (user's reference: an MPL stream overlay):
+  per side, ban tiles + team plate on top and five tall pick cards with a name band;
+  a dark centre panel with the Green Aces crest and countdown (`BroadcastBoard`).
+  Own branding only: no MPL or sponsor marks. Light page around it; summary card light.
 - Blue `#1d5fc4` and red `#c42f47` are the side colours. Green is brand only.
 - Fonts: Sofia Sans Extra Condensed 800 (headings), Sofia Sans (body).
 - Build also hard-codes `theme-color` and fonts in `build/build.mjs`: keep in step.

@@ -135,3 +135,13 @@ Each one ends with the page loading in the browser with no console errors.
   Old default names (Team Alpha, Team Bravo, Opponent) saved on a setup screen are
   cleared on load; a series already in progress keeps its names.
 - Hirara's lane set to Jungle.
+
+## Broadcast strip (20 Dec 2026)
+
+- User asked for the draft to look like an MPL broadcast overlay (screenshot).
+  `BroadcastBoard` replaces TopBar, BanRow and PickColumn: ban tiles with a red
+  slash, team plates (tag block, name, win diamonds), five 3:4 pick cards per side
+  with a side-colour name band, and a dark centre panel (crest, phase, countdown,
+  time bar, compact order rail). Hero grid and lock bar sit below at full width.
+- Phones: bans get their own row above the plate; the centre panel is a compact
+  grid (info left, timer right).

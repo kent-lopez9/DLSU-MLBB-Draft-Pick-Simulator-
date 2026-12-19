@@ -67,42 +67,48 @@ kbd { font-family: "Sofia Sans", system-ui, sans-serif; }
 /* Panels: flat, no light catch */
 .bg-panel, .bg-panel2 { background-image: none; }
 
-/* Draft board pieces, after the Green Aces draft card: flat rows, round bans, solid side colours */
+/* Shared draft pieces: active-slot blink, timer pulse, hero grid, pick numbers, tags */
 @keyframes slot-blink { 0%,100% { outline-color: var(--ring, var(--team)); } 50% { outline-color: transparent; } }
 .slot-active { outline: 2px solid var(--ring, var(--team)); outline-offset: 2px; animation: slot-blink 1.2s ease-in-out infinite; }
 @keyframes timer-low { 0%,100% { transform: scale(1); } 50% { transform: scale(1.1); } }
 .timer-low { animation: timer-low 1s ease-in-out infinite; }
 .hero-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; }
-/* Team headers: a solid band in the side colour, dimmed when it's not that side's turn */
-.team-banner { position: relative; overflow: hidden; border-radius: 6px; isolation: isolate; background: #13251b; color: #fff; box-shadow: 0 3px 0 rgb(0 0 0 / .18); }
-.team-banner-blue { --side: #1d5fc4; } .team-banner-red { --side: #c42f47; }
-.team-banner::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--side); opacity: .62; transition: opacity .2s; }
-.team-banner::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: #fff; opacity: 0; transition: opacity .2s; }
-.team-banner.is-active::before { opacity: 1; }
-.team-banner.is-active::after { opacity: 1; }
-.timer-ring { --p: 1; --c: rgb(var(--ink)); position: relative; width: clamp(104px, 10vw, 132px); aspect-ratio: 1; border-radius: 50%;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  background: conic-gradient(var(--c) calc(var(--p) * 1turn), rgb(var(--ink) / .1) 0); }
-.timer-ring::before { content: ''; position: absolute; inset: 7px; border-radius: 50%; background: rgb(var(--ground)); box-shadow: inset 0 0 0 1px rgb(var(--line)); }
-.timer-ring > * { position: relative; }
-/* Bans: round portraits with a red no-entry badge */
-.ban-chip { position: relative; flex-shrink: 0; border-radius: 9999px; box-shadow: 0 0 0 1px rgb(var(--line)); }
-.ban-chip .no-entry { position: absolute; right: -3px; bottom: -3px; }
 .no-entry { display: block; pointer-events: none; }
-/* Picks: flat rows with an edge in the side colour and the pick's number in the draft */
-.pick-row { position: relative; overflow: hidden; border-radius: 6px; background: rgb(var(--panel)); box-shadow: inset 0 0 0 1px rgb(var(--line)); }
-.pick-row::before { content: ''; position: absolute; top: 0; bottom: 0; width: 4px; background: var(--team); opacity: .35; z-index: 1; }
-.pick-row-blue::before { left: 0; } .pick-row-red::before { right: 0; }
-.pick-row.is-filled::before, .pick-row.slot-active::before { opacity: 1; }
-.pick-row:not(.is-filled) { background: rgb(var(--panel)) repeating-linear-gradient(135deg, rgb(var(--ink) / .025) 0 6px, transparent 6px 12px); }
-.pick-row-blue.is-filled { background: linear-gradient(90deg, rgba(29,95,196,.16), rgb(var(--panel)) 70%); }
-.pick-row-red.is-filled  { background: linear-gradient(270deg, rgba(196,47,71,.16), rgb(var(--panel)) 70%); }
 .pick-no { position: absolute; top: 6px; z-index: 2; width: 22px; height: 22px; border-radius: 9999px; display: flex; align-items: center; justify-content: center;
   background: rgb(0 0 0 / .65); color: #fff; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .hero-tile { transition: transform .12s ease, border-color .12s ease; }
 .hero-tile:not(:disabled):hover { transform: translateY(-2px); }
 .team-tag { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 700; letter-spacing: .04em; line-height: 1.35; color: #fff; vertical-align: middle; white-space: nowrap; }
 .team-tag-plain { background: rgb(var(--ink) / .08); color: rgb(var(--ink)); box-shadow: inset 0 0 0 1px rgb(var(--ink) / .3); }
+/* Broadcast strip (draft board): ban tiles + team plate on top, five tall pick cards per side, dark centre panel */
+.bc { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1024px) { .bc { grid-template-columns: minmax(0, 1fr) 176px minmax(0, 1fr); align-items: stretch; } }
+.bc-side { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.bc-ban { position: relative; overflow: hidden; width: clamp(26px, 3vw, 46px); aspect-ratio: 4 / 5; border-radius: 3px; background: rgb(var(--panel2)); box-shadow: inset 0 0 0 1px rgb(var(--line)); }
+.bc-ban.is-banned::after { content: ''; position: absolute; left: -20%; top: 50%; width: 140%; height: 3px; background: #e0334f; transform: rotate(-52deg); box-shadow: 0 0 0 1px rgb(255 255 255 / .6); }
+.bc-plate { display: flex; align-items: stretch; height: 100%; min-height: 48px; background: #fff; border-radius: 4px; overflow: hidden; box-shadow: inset 0 0 0 1px rgb(var(--line)), 0 3px 0 rgb(var(--line)); }
+.bc-plate.is-active { box-shadow: inset 0 0 0 1px rgb(var(--line)), inset 0 -4px 0 var(--team), 0 3px 0 rgb(var(--line)); }
+.bc-logo { background: var(--team); color: #fff; min-width: 58px; padding: 0 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.bc-pip { width: 9px; height: 9px; transform: rotate(45deg); border: 1.5px solid rgb(var(--mute) / .6); }
+.bc-pip.is-won { background: var(--team); border-color: var(--team); }
+.bc-picks { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.bc-card { position: relative; overflow: hidden; aspect-ratio: 3 / 4; border-radius: 4px; border-bottom: 0;
+  background: rgb(var(--panel)) repeating-linear-gradient(135deg, rgb(var(--ink) / .03) 0 6px, transparent 6px 12px);
+  box-shadow: inset 0 0 0 1px rgb(var(--line)); }
+.bc-card.is-filled { background: #13251b; box-shadow: none; }
+.bc-card img { object-position: center 20%; }
+.bc-name { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 4px 4px 5px; text-align: center; color: #fff; background: var(--team);
+  font-family: "Sofia Sans", system-ui, sans-serif; font-weight: 800; font-size: clamp(10px, .95vw, 14px); line-height: 1.1; text-transform: uppercase; letter-spacing: .03em; }
+.bc-card:not(.is-filled):not(.slot-active) .bc-name { background: rgb(var(--mute) / .35); }
+.bc-center { --ink: 255 255 255; --mute: 200 214 205; background: #13251b; color: #fff; border-radius: 6px; padding: 10px 12px; box-shadow: 0 3px 0 #05552e;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 12px; }
+.bc-c-head { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.bc-c-foot { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+@media (min-width: 1024px) {
+  .bc-center { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px 10px; }
+  .bc-c-head { align-items: center; }
+  .bc-c-foot { width: 100%; }
+}
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
@@ -1096,10 +1102,10 @@ function HeroArt({ hero, size = 'md', dim = false }) {
 }
 
 // ---- Draft order rail: one mark per step in the format ----------------
-function OrderRail({ draft }) {
+function OrderRail({ draft, compact = false }) {
   const steps = draft.steps.filter(E.isDraftStep);
   return (
-    <ol className="flex items-end gap-[3px] sm:gap-1 justify-center" aria-label="Draft order">
+    <ol className={`flex items-end justify-center ${compact ? 'gap-[2px]' : 'gap-[3px] sm:gap-1'}`} aria-label="Draft order">
       {steps.map(st => {
         const done = st.index < draft.cursor, cur = st.index === draft.cursor;
         const c = TEAM[st.team].color;
@@ -1108,7 +1114,7 @@ function OrderRail({ draft }) {
           <li key={st.index} title={`Step ${st.index + 1}: ${TEAM[st.team].name} ${st.label.toLowerCase()}`}
               className="flex flex-col items-center gap-1">
             <span className="block rounded-sm" style={{
-              width: 'clamp(8px, 1.6vw, 18px)', height: isBan ? 8 : 16,
+              width: compact ? 5 : 'clamp(8px, 1.6vw, 18px)', height: isBan ? (compact ? 6 : 8) : (compact ? 12 : 16),
               background: isBan ? 'transparent' : c, border: `2px solid ${c}`,
               opacity: done ? 0.3 : 1, transform: cur ? 'translateY(-3px)' : 'none',
               outline: cur ? '2px solid rgb(var(--ink))' : 'none', outlineOffset: 1 }} />
@@ -1117,71 +1123,6 @@ function OrderRail({ draft }) {
         );
       })}
     </ol>
-  );
-}
-
-function TopBar({ draft, series }) {
-  const sides = useSides();
-  const game = S.getCurrentGame(series);
-  const need = S.winsNeeded(series);
-  const active = E.getActiveTeam(draft);
-  const step = E.getCurrentStep(draft);
-  const done = E.isFinished(draft);
-  const total = E.draftStepCount(draft);
-  const n = Math.min(draft.cursor + 1, total);
-  const timerOn = E.isTimerOn(draft);
-  const secs = E.getTimeLeftSeconds(draft);
-  const frac = timerOn && !done ? Math.max(0, Math.min(1, draft.timeLeftMs / (draft.settings.stepSeconds * 1000))) : 0;
-  const low = timerOn && !done && !draft.paused && secs <= LOW_TIME;
-  const color = active ? TEAM[active].color : 'rgb(var(--ink))';
-  const Side = ({ team }) => {
-    const t = sides[team];
-    const red = team === 'red';
-    return (
-      <div className={`team-banner team-banner-${team} ${active === team ? 'is-active' : ''} py-3 flex gap-3 items-center ${red ? 'flex-row-reverse text-right px-3 sm:px-5' : 'px-3 sm:px-5'}`}>
-        <div className="grow">
-          <div className={`flex items-center gap-2 ${red ? 'justify-end' : ''}`}>
-            <TeamTag team={t} side={team} />
-            <span className="text-xs font-bold text-white/80 tracking-wider">{red ? 'RED' : 'BLUE'}</span>
-          </div>
-          <div className="font-display text-xl sm:text-3xl font-bold leading-tight truncate mt-0.5">{t.name}</div>
-          <div className="text-white/80 text-xs sm:text-sm font-semibold">{active === team ? (step.action === 'ban' ? 'Banning now' : 'Picking now') : TEAM[team].note}</div>
-        </div>
-        {series.bestOf > 1 && (
-          <div className="flex flex-col items-center shrink-0" aria-label={`${t.name} has ${t.score} game wins`}>
-            <div className="font-display text-4xl sm:text-5xl font-extrabold leading-none tabular-nums">{t.score}</div>
-            <div className="flex gap-1 mt-1">{Array.from({ length: need }, (_, i) => <span key={i} className="w-2 h-2 rounded-full" style={{ background: i < t.score ? '#ffffff' : 'rgba(255,255,255,.28)' }} />)}</div>
-          </div>
-        )}
-      </div>
-    );
-  };
-  return (
-    <header className="grid grid-cols-2 lg:grid-cols-[1fr_auto_1fr] gap-2 sm:gap-3 items-stretch">
-      <Side team="blue" />
-      <div className="col-span-2 lg:col-span-1 order-last lg:order-none flex flex-col items-center justify-center px-2 lg:min-w-[260px]">
-        <div className="text-xs text-mute text-center">
-          Game {game.number}{series.bestOf > 1 ? `, best of ${series.bestOf}` : ''}{series.fearless !== 'off' ? `, fearless ${series.fearless === 'global' ? 'global ban' : 'team lock'}` : ''}
-        </div>
-        <div className="flex items-center gap-2 font-display text-base sm:text-lg font-semibold tracking-wider text-ink/90 mb-2">
-          {draft.paused && !done && <span className="px-2 py-0.5 rounded bg-accent text-on-accent text-xs font-bold tracking-widest">PAUSED</span>}
-          {E.getPhase(draft).toUpperCase()}
-        </div>
-        <div role="timer" aria-label={done ? 'Draft complete' : timerOn ? `${secs} seconds left` : `Step ${n} of ${total}`}
-             className="timer-ring" style={{ '--p': done ? 1 : timerOn ? frac : draft.cursor / total, '--c': draft.paused && !done ? 'rgb(var(--mute))' : color }}>
-          <span className={`font-display font-extrabold leading-none tabular-nums text-5xl sm:text-6xl ${low ? 'timer-low' : ''}`}
-                style={{ color: draft.paused && !done ? 'rgb(var(--mute))' : 'rgb(var(--ink))' }}>
-            {done ? '✓' : timerOn ? secs : n}
-          </span>
-          {!done && <span className="text-[11px] text-mute mt-0.5">{timerOn ? 'seconds' : `of ${total}`}</span>}
-        </div>
-        <div className="text-mute text-xs sm:text-sm my-2 text-center">
-          {done ? 'All picks locked in' : `${timerOn ? `Step ${n} of ${total}: ` : ''}${sides[active].tag} ${step.label.toLowerCase()}`}
-        </div>
-        <OrderRail draft={draft} />
-      </div>
-      <Side team="red" />
-    </header>
   );
 }
 
@@ -1195,23 +1136,23 @@ function NoEntry({ size = 16 }) {
   );
 }
 
-function BanRow({ team, slots }) {
+// ---- Broadcast strip: the draft as a tournament stream shows it ----------
+// Per side: ban tiles on the outer edge, the team plate on the inner edge, then
+// five tall pick cards with the hero's name on a band in the side colour.
+// The centre panel carries the Green Aces crest, phase and countdown.
+function BcBans({ team, slots }) {
   return (
-    <div className={`flex gap-1 sm:gap-2 ${team === 'red' ? 'justify-end' : ''}`}>
+    <div className={`flex gap-1 shrink-0 ${team === 'red' ? 'flex-row-reverse' : ''}`}>
       {slots.map((sl, i) => {
         const hero = sl.heroId ? HERO_BY_ID[sl.heroId] : null;
         const active = sl.status === 'active';
         const title = hero ? `Banned: ${hero.name}${sl.auto ? ' (timed out)' : ''}`
                     : sl.status === 'skipped' ? `${sl.step.label} skipped (timed out)` : sl.step.label;
         return (
-          <div key={i} title={title} className={`ban-chip w-7 h-7 min-[400px]:w-9 min-[400px]:h-9 sm:w-12 sm:h-12 ${active ? 'slot-active' : ''}`}
+          <div key={i} title={title} className={`bc-ban ${hero && !active ? 'is-banned' : ''} ${active ? 'slot-active' : ''}`}
                style={{ '--team': TEAM[team].color, '--ring': TEAM[team].ring }}>
-            <div className="absolute inset-0 rounded-full overflow-hidden bg-panel2">
-              {hero && <HeroArt hero={hero} size="sm" dim={!active} />}
-              {!hero && sl.status === 'skipped' && <span className="absolute inset-0 flex items-center justify-center text-mute">–</span>}
-              {!hero && sl.status !== 'skipped' && <span className="absolute inset-0 flex items-center justify-center text-xs text-mute font-display font-bold">{i + 1}</span>}
-            </div>
-            {hero && !active && <NoEntry size={14} />}
+            {hero && <HeroArt hero={hero} size="sm" dim={!active} />}
+            {!hero && <span className="absolute inset-0 flex items-center justify-center text-[11px] text-mute font-bold">{sl.status === 'skipped' ? '–' : i + 1}</span>}
           </div>
         );
       })}
@@ -1219,38 +1160,129 @@ function BanRow({ team, slots }) {
   );
 }
 
-// Pick rows: side edge, portrait, name, and the pick's place in the whole draft (1 to 10)
-function PickColumn({ team, slots, pickNo }) {
+function BcPlate({ team, series, draft }) {
+  const sides = useSides();
+  const t = sides[team];
+  const red = team === 'red';
+  const active = E.getActiveTeam(draft) === team;
+  const step = E.getCurrentStep(draft);
+  const need = S.winsNeeded(series);
+  const pips = series.bestOf > 1 && (
+    <span className="flex gap-1.5 px-2 shrink-0" aria-label={`${t.name} has ${t.score} game wins`}>
+      {Array.from({ length: need }, (_, i) => <span key={i} className={`bc-pip ${i < t.score ? 'is-won' : ''}`} />)}
+    </span>
+  );
+  return (
+    <div className={`bc-plate ${active ? 'is-active' : ''} ${red ? 'flex-row-reverse' : ''}`} style={{ '--team': TEAM[team].color }}>
+      <div className="bc-logo">
+        <span className="font-display text-lg sm:text-xl font-extrabold leading-none tracking-wide">{t.tag}</span>
+        <span className="text-[9px] font-bold tracking-widest opacity-80">{red ? 'RED' : 'BLUE'}</span>
+      </div>
+      <div className={`flex-1 min-w-0 flex items-center ${red ? 'flex-row-reverse text-right' : ''}`}>
+        <div className="min-w-0 px-3">
+          <div className="font-display text-xl sm:text-3xl font-extrabold uppercase leading-none truncate">{t.name}</div>
+          <div className={`text-[11px] font-bold tracking-wider mt-0.5 ${active ? '' : 'text-mute'}`} style={active ? { color: TEAM[team].color } : null}>
+            {active ? (step.action === 'ban' ? 'BANNING NOW' : 'PICKING NOW') : TEAM[team].note.toUpperCase()}
+          </div>
+        </div>
+        <span className="grow" />
+        {pips}
+      </div>
+    </div>
+  );
+}
+
+function BcPicks({ team, slots, pickNo }) {
   const red = team === 'red';
   return (
-    <div className="grid grid-cols-5 lg:grid-cols-1 gap-2">
+    <div className={`bc-picks ${red ? 'bc-picks-red' : ''}`}>
       {slots.map((sl, i) => {
         const hero = sl.heroId ? HERO_BY_ID[sl.heroId] : null;
         const active = sl.status === 'active';
-        const no = pickNo[sl.step.index];
-        const sub = active ? 'Previewing' : sl.auto === 'random' ? 'Random · timed out' : sl.auto === 'preview' ? 'Auto-locked · timed out' : hero && hero.roles.join(', ');
+        const note = active ? (hero ? 'Previewing' : 'Picking…') : sl.auto === 'random' ? 'Random' : sl.auto === 'preview' ? 'Auto-locked' : null;
         return (
-          <div key={i} className={`pick-row pick-row-${team} ${hero ? 'is-filled' : ''} ${active ? 'slot-active' : ''} h-24 sm:h-28 lg:h-[76px]`}
-               style={{ '--team': TEAM[team].color, '--ring': TEAM[team].ring }}>
-            <span className={`pick-no ${red ? 'left-1.5' : 'right-1.5'}`} aria-label={`Pick ${no} of the draft`}>{no}</span>
-            {hero ? (
-              <div className={`flex h-full flex-col lg:flex-row ${red ? 'lg:flex-row-reverse' : ''}`}>
-                <div className={`h-14 lg:h-full lg:w-[76px] shrink-0 ${active ? 'opacity-70' : ''}`}><HeroArt hero={hero} size="md" /></div>
-                <div className={`p-2 lg:px-3 flex flex-col justify-center min-w-0 ${red ? 'lg:text-right lg:pl-8' : 'lg:pr-8'}`}>
-                  <div className="font-display text-sm sm:text-base lg:text-xl font-bold leading-tight truncate">{hero.name}</div>
-                  <div className="text-[11px] lg:text-xs text-mute truncate">{sub}</div>
-                </div>
-              </div>
-            ) : (
-              <div className={`h-full flex flex-col justify-center px-3 ${red ? 'items-end lg:pl-8' : 'lg:pr-8'}`}>
-                <div className={`font-display text-lg lg:text-2xl font-bold ${active ? 'text-ink' : 'text-mute/60'}`}>{sl.step.label}</div>
-                <div className="text-[11px] lg:text-xs text-mute">{active ? 'Choosing…' : `Step ${sl.step.index + 1}`}</div>
+          <div key={i} className={`bc-card ${hero ? 'is-filled' : ''} ${active ? 'slot-active' : ''}`}
+               style={{ '--team': TEAM[team].color, '--ring': TEAM[team].ring }}
+               title={hero ? hero.name : `${sl.step.label}, step ${sl.step.index + 1}`}>
+            {hero && <div className={`absolute inset-0 ${active ? 'opacity-60' : ''}`}><HeroArt hero={hero} size="lg" /></div>}
+            <span className={`pick-no ${red ? 'right-1' : 'left-1'}`} aria-label={`Pick ${pickNo[sl.step.index]} of the draft`}>{pickNo[sl.step.index]}</span>
+            {!hero && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-1 pb-6">
+                <span className={`font-display text-lg sm:text-2xl font-extrabold ${active ? '' : 'text-mute/70'}`} style={active ? { color: TEAM[team].color } : null}>{sl.step.label}</span>
+                <span className="text-[10px] sm:text-[11px] text-mute">Step {sl.step.index + 1}</span>
               </div>
             )}
+            <div className="bc-name">
+              <span className="block truncate">{hero ? hero.name : '—'}</span>
+              {note && <span className="block text-[9px] font-semibold opacity-85 normal-case tracking-normal truncate">{note}</span>}
+            </div>
           </div>
         );
       })}
     </div>
+  );
+}
+
+function BcCenter({ draft, series }) {
+  const sides = useSides();
+  const game = S.getCurrentGame(series);
+  const active = E.getActiveTeam(draft);
+  const step = E.getCurrentStep(draft);
+  const done = E.isFinished(draft);
+  const total = E.draftStepCount(draft);
+  const n = Math.min(draft.cursor + 1, total);
+  const timerOn = E.isTimerOn(draft);
+  const secs = E.getTimeLeftSeconds(draft);
+  const frac = done ? 1 : timerOn ? Math.max(0, Math.min(1, draft.timeLeftMs / (draft.settings.stepSeconds * 1000))) : draft.cursor / total;
+  const low = timerOn && !done && !draft.paused && secs <= LOW_TIME;
+  const barColor = draft.paused && !done ? 'rgba(255,255,255,.45)' : active ? TEAM[active].color : '#08793f';
+  return (
+    <div className="bc-center">
+      <div className="bc-c-head">
+      <div className="flex items-center gap-2">
+        <svg className="h-6 w-auto shrink-0" viewBox="120 84 222 279" aria-hidden="true"><path fill="#f1f4f2" d="M120 84 342 223.5H266L156 154zM141 223.5l28-10 5-23.5 55 33.5z" /><path fill="#b9bcbb" d="M120 363 342 223.5H266L156 293zM141 223.5l28 10 5 23.5 55-33.5z" /></svg>
+        <span className="font-display text-sm font-extrabold tracking-wider leading-none text-left">DLSU<br />GREEN ACES</span>
+      </div>
+      <div className="text-[11px] text-white/70 text-center leading-tight">
+        Game {game.number}{series.bestOf > 1 ? ` · Bo${series.bestOf}` : ''}{series.fearless !== 'off' ? ` · fearless` : ''}
+      </div>
+      <div className="flex items-center gap-1.5 font-display text-sm font-bold tracking-widest">
+        {draft.paused && !done && <span className="px-1.5 py-0.5 rounded bg-white text-[#13251b] text-[10px]">PAUSED</span>}
+        {E.getPhase(draft).toUpperCase()}
+      </div>
+      </div>
+      <div role="timer" aria-label={done ? 'Draft complete' : timerOn ? `${secs} seconds left` : `Step ${n} of ${total}`}
+           className={`font-display font-extrabold leading-none tabular-nums text-6xl ${low ? 'timer-low text-[#ff8a9b]' : ''} ${draft.paused && !done ? 'text-white/50' : ''}`}>
+        {done ? '✓' : timerOn ? secs : n}
+      </div>
+      <div className="bc-c-foot">
+      <div className="w-full h-1.5 rounded-full bg-white/15 overflow-hidden" aria-hidden="true">
+        <div className="h-full rounded-full transition-[width] duration-200" style={{ width: `${frac * 100}%`, background: barColor }} />
+      </div>
+      <div className="text-[11px] text-white/80 text-center leading-tight">
+        {done ? 'All picks locked in' : `${timerOn ? `Step ${n} of ${total}: ` : ''}${sides[active].tag} ${step.label.toLowerCase()}`}
+      </div>
+      <OrderRail draft={draft} compact />
+      </div>
+    </div>
+  );
+}
+
+function BroadcastBoard({ draft, series, board, pickNo }) {
+  return (
+    <section className="bc" aria-label="Draft board">
+      {['blue', 'center', 'red'].map(part => part === 'center'
+        ? <BcCenter key="c" draft={draft} series={series} />
+        : (
+          <div key={part} className={`bc-side bc-side-${part}`}>
+            <div className={`flex flex-col gap-1.5 sm:items-stretch ${part === 'red' ? 'items-end sm:flex-row-reverse' : 'items-start sm:flex-row'}`}>
+              <BcBans team={part} slots={board[part].bans} />
+              <div className="flex-1 min-w-0 w-full"><BcPlate team={part} series={series} draft={draft} /></div>
+            </div>
+            <BcPicks team={part} slots={board[part].picks} pickNo={pickNo} />
+          </div>
+        ))}
+    </section>
   );
 }
 
@@ -1283,7 +1315,7 @@ function Controls({ draft, dispatch, onSettings, onSummary }) {
     else setArmed(true);
   };
   return (
-    <div className="flex flex-wrap items-center justify-center gap-2 col-span-2 lg:col-span-1 order-first lg:order-none">
+    <div className="flex flex-wrap items-center justify-center gap-2">
       <Btn onClick={() => dispatch({ type: 'UNDO' })} disabled={!draft.history.length} kbd="Ctrl+Z" label="Undo the last lock"><Icon name="undo" />Undo</Btn>
       <Btn onClick={() => dispatch({ type: 'TOGGLE_PAUSE' })} disabled={done} kbd="Space" label={draft.paused ? 'Resume the draft' : 'Pause the draft'} primary={draft.paused}>
         <Icon name={draft.paused ? 'play' : 'pause'} />{draft.paused ? 'Resume' : 'Pause'}
@@ -1412,7 +1444,7 @@ function HeroGrid({ draft, dispatch, teams }) {
         </div>
       </div>
       <div className="relative grow flex flex-col min-h-0">
-        <div className="p-3 overflow-y-auto scrollbar grow min-h-[280px] lg:max-h-[calc(100vh-440px)]">
+        <div className="p-3 overflow-y-auto scrollbar grow min-h-[280px] lg:max-h-[55vh]">
           {list.length === 0 ? (
             <div className="text-center text-mute py-12">
               No heroes match these filters.{' '}
@@ -2436,15 +2468,10 @@ function App() {
     body = (
       <>
         <div className="theme-board">
-        <TopBar draft={draft} series={series} />
-        <div className="grid grid-cols-2 lg:grid-cols-[1fr_auto_1fr] gap-3 items-center">
-          <BanRow team="blue" slots={board.blue.bans} />
-          <Controls draft={draft} dispatch={draftDispatch} onSettings={() => openModal({ kind: 'settings' })} onSummary={openSummary} />
-          <BanRow team="red" slots={board.red.bans} />
-        </div>
-        <main className="grid gap-3 lg:grid-cols-[230px_minmax(0,1fr)_230px] items-start">
-          <div className="order-1"><PickColumn team="blue" slots={board.blue.picks} pickNo={pickNo} /></div>
-          <div className="order-3 lg:order-2 flex flex-col gap-2">
+        <BroadcastBoard draft={draft} series={series} board={board} pickNo={pickNo} />
+        <Controls draft={draft} dispatch={draftDispatch} onSettings={() => openModal({ kind: 'settings' })} onSummary={openSummary} />
+        <main className="flex flex-col gap-2">
+          <div className="flex flex-col gap-2">
             {done ? <LaneBoard draft={draft} dispatch={draftDispatch} /> : <HeroGrid draft={draft} dispatch={draftDispatch} teams={series.teams} />}
             <TimeoutNotice draft={draft} />
             <LockBar draft={draft} dispatch={draftDispatch} gameNumber={game.number} onWinner={id => dispatch({ type: 'RECORD_WINNER', winner: id })} />
@@ -2459,7 +2486,6 @@ function App() {
             )}
             {!done && <ShortcutHelp />}
           </div>
-          <div className="order-2 lg:order-3"><PickColumn team="red" slots={board.red.picks} pickNo={pickNo} /></div>
         </main>
         </div>
         {modal && modal.kind === 'settings' && (

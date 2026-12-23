@@ -96,7 +96,10 @@ fs.copyFileSync(path.join(HERE, 'manifest.webmanifest'), path.join(OUT, 'manifes
 const icons = fs.readdirSync(path.join(OUT, 'icons')).map(f => `./icons/${f}`);
 const files = ['./', './index.html', './manifest.webmanifest', ...icons];
 const swTemplate = fs.readFileSync(path.join(HERE, 'sw.template.js'), 'utf8');
-const version = crypto.createHash('sha256').update(page).update(files.join()).update(swTemplate).digest('hex').slice(0, 12);
+// Icons and the manifest count by content, so new artwork under the same file name still reaches installed copies
+const hash = crypto.createHash('sha256').update(page).update(files.join()).update(swTemplate);
+for (const file of ['./manifest.webmanifest', ...icons]) hash.update(fs.readFileSync(path.join(OUT, file)));
+const version = hash.digest('hex').slice(0, 12);
 const sw = swTemplate
   .replace('__VERSION__', version).replace('__FILES__', JSON.stringify(files));
 fs.writeFileSync(path.join(OUT, 'sw.js'), sw);

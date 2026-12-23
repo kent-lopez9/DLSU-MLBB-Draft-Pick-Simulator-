@@ -145,3 +145,10 @@ Each one ends with the page loading in the browser with no console errors.
   time bar, compact order rail). Hero grid and lock bar sit below at full width.
 - Phones: bans get their own row above the plate; the centre panel is a compact
   grid (info left, timer right).
+
+## App icon (23 Dec 2026)
+
+- User asked for a new green and white icon: a white ace card with a green spade and a
+  pale green card behind it, on brand green. Replaces the arrow in `build/icons` and the
+  inline icon in `index.html`. The page header keeps the Green Aces arrow.
+- The offline cache version now includes icon and manifest contents.

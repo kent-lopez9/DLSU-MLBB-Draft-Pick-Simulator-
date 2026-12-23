@@ -148,7 +148,7 @@ Each one ends with the page loading in the browser with no console errors.
 
 ## App icon (23 Dec 2026)
 
-- User asked for a new green and white icon: a white ace card with a green spade and a
-  pale green card behind it, on brand green. Replaces the arrow in `build/icons` and the
+- User asked for a new green and white icon: a white card with the Green Aces arrow in
+  two greens (first version had a spade) and a pale green card behind it, on brand green. Replaces the arrow in `build/icons` and the
   inline icon in `index.html`. The page header keeps the Green Aces arrow.
 - The offline cache version now includes icon and manifest contents.

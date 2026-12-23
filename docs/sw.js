@@ -3,7 +3,7 @@
 // Everything else: cache first. The build fills in VERSION and FILES.
 // Both the page fetch and the install skip the browser's HTTP cache, so a host that lets
 // browsers keep files for a while (GitHub Pages: 10 minutes) can't hand back an old copy.
-const CACHE = 'mlbb-draft-4ccd89c12f1d';
+const CACHE = 'mlbb-draft-f996339c1483';
 const FILES = ["./","./index.html","./manifest.webmanifest","./icons/apple-touch-icon.png","./icons/icon-192.png","./icons/icon-512.png","./icons/icon.svg","./icons/maskable-512.png"];
 
 self.addEventListener('install', event => {
